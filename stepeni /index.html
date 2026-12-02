@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор примеров со степенями</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f7;color:#111}
+.wrap{max-width:800px;margin:0 auto;padding:16px}.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+h1{margin:0 0 6px;font-size:26px}.sub{color:#666;margin:0 0 14px}
+textarea{width:100%;min-height:72px;padding:14px;border:2px solid #ddd;border-radius:14px;font-size:20px;font-weight:700;outline:none;resize:vertical}
+textarea:focus{border-color:#111}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btns button{padding:10px 14px;border-radius:999px;border:1px solid #ddd;background:#fff;font-size:16px;cursor:pointer;font-weight:600}
+.btns button.go{background:#111;color:#fff;border-color:#111}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ex button{padding:8px 12px;border-radius:999px;border:1px solid #eee;background:#f8f9fb;cursor:pointer}
+.result{background:#111;color:#fff;border-radius:14px;padding:16px;margin-top:12px}
+.result .small{color:#aaa;font-size:13px}.result .big{font-size:24px;font-weight:800;word-break:break-all;line-height:1.3;margin-top:6px}
+.steps{background:#f8f9fb;border-radius:12px;padding:14px;margin-top:12px;line-height:1.7;font-size:15px}
+.err{color:#d00;font-weight:700}
+.kb{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.kb button{padding:12px 0;border-radius:12px;border:1px solid #eee;background:#fff;font-size:18px;font-weight:700;cursor:pointer}
+@media(max-width:520px){.kb{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><div class="wrap"><div class="card">
+<h1>Примеры со степенями</h1><p class="sub">Пиши целый пример. Показывает полное число, без E.</p>
+<textarea id="inp" placeholder="Пример: 2^3 + 5^2 * 3">2^3 + 5^2 * 3</textarea>
+<div class="kb">
+<button onclick="ins('7')">7</button><button onclick="ins('8')">8</button><button onclick="ins('9')">9</button><button onclick="ins('+')">+</button><button onclick="ins('-')">−</button><button onclick="ins('^')">^</button>
+<button onclick="ins('4')">4</button><button onclick="ins('5')">5</button><button onclick="ins('6')">6</button><button onclick="ins('*')">×</button><button onclick="ins('/')">÷</button><button onclick="ins('(')">(</button>
+<button onclick="ins('1')">1</button><button onclick="ins('2')">2</button><button onclick="ins('3')">3</button><button onclick="ins('.')">.</button><button onclick="ins(')')">)</button><button onclick="del()">⌫</button>
+<button onclick="ins('0')">0</button><button onclick="ins('00')">00</button><button onclick="ins('000')">000</button><button onclick="ins('e')">e (×10)</button><button onclick="ins(' ')">пробел</button><button onclick="calc()">=</button>
+</div>
+<div class="btns"><button class="go" onclick="calc()">Посчитать →</button><button onclick="clearAll()">Очистить</button></div>
+<div class="ex">
+<button onclick="setEx('2^3 + 5^2 * 3')">2^3 + 5^2 * 3</button>
+<button onclick="setEx('(2+3)^2')"> (2+3)^2 </button>
+<button onclick="setEx('10^6 + 2^10')">10^6 + 2^10</button>
+<button onclick="setEx('2^64 - 1')">2^64 - 1</button>
+<button onclick="setEx('3^5 / 3^2')">3^5 / 3^2</button>
+<button onclick="setEx('2^3 * 2^4')">2^3 * 2^4</button>
+</div>
+<div class="result"><div class="small" id="formula">Пример:</div><div class="big" id="out">—</div><div class="small" id="meta"></div></div>
+<div class="steps" id="short" style="background:#fff7e6;border:1px solid #f0d9a0"><b>Короткая запись — чтобы не писать миллион нулей:</b><br><span id="shortText">—</span></div><div class="steps" id="steps">Напиши пример и нажми «Посчитать».</div>
+</div></div>
+
+<div class="card" style="margin-top:14px">
+<h1>Формулы — специальная</h1><p class="sub">Тут длинные формулы с радиусом, гравитацией и т.д. Выбираешь формулу, вбиваешь числа — он считает и показывает и полное число, и удобную запись.</p>
+<label style="display:block;font-size:13px;color:#555;margin-bottom:6px">Выбери формулу</label>
+<select id="formulaSel" onchange="onFormula()" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:16px;font-weight:700">
+<option value="grav">F = G × m1 × m2 / r² — сила притяжения (G = 6.67 × 10⁻¹¹)</option>
+<option value="gplanet">g = G × M / r² — ускорение на планете</option>
+<option value="orbit">v = √(G × M / r) — скорость на орбите</option>
+<option value="circ">C = 2 × π × r — длина окружности</option>
+<option value="area">S = π × r² — площадь круга</option>
+<option value="sphereV">V = 4/3 × π × r³ — объём шара</option>
+<option value="sphereS">S = 4 × π × r² — площадь сферы</option>
+<option value="centr">a = v² / r — центростремительное ускорение</option>
+<option value="gh">g(h) = G × M / (R + h)² — ускорение на высоте h</option>
+<option value="ep">Ep = m × g × h — потенциальная энергия</option>
+<option value="vfall">v = √(2 × g × h) — скорость при падении с высоты</option>
+<option value="hfall">h = v² / (2 × g) — высота по скорости</option>
+<option value="tfall">t = √(2 × h / g) — время падения</option>
+<option value="weight_h">F = m × g(h) — вес на высоте h</option>
+</select>
+<div id="fInputs" style="margin-top:12px"></div>
+<div class="btns"><button class="go" onclick="calcFormula()">Посчитать формулу →</button></div>
+<div class="result"><div class="small" id="fFormula">F = G × m1 × m2 / r²</div><div class="big" id="fOut">—</div><div class="small" id="fMeta"></div></div>
+<div class="steps" id="fSteps">Вбей числа и нажми «Посчитать».</div>
+<div class="steps" style="background:#fff7e6;border:1px solid #f0d9a0"><b>Что за G?</b><br>G = 6.67 × 10⁻¹¹ — гравитационная постоянная. Показывает, как сильно два тела тянутся друг к другу. Чем больше масса и чем меньше расстояние — тем сильнее тяга.<br><b>Запомнить:</b> F = G × m1 × m2 / r² — массы наверху, расстояние в квадрате внизу.</div>
+</div>
+<script>
+const inp=document.getElementById('inp');
+// Enter = посчитать, а не новая строка. Пробел = пробел, а не скролл
+inp.addEventListener('keydown', function(e){
+  if(e.key==='Enter'){ e.preventDefault(); calc(); return; }
+});
+
+function ins(s){
+  // Вставляем туда где курсор, а не в конец, и не даем кнопке залипнуть
+  let start=inp.selectionStart ?? inp.value.length;
+  let end=inp.selectionEnd ?? inp.value.length;
+  inp.value=inp.value.slice(0,start)+s+inp.value.slice(end);
+  inp.focus();
+  inp.setSelectionRange(start+s.length, start+s.length);
+  if(document.activeElement && document.activeElement.tagName==='BUTTON') document.activeElement.blur();
+  inp.focus();
+}
+function del(){ inp.value=inp.value.slice(0,-1); }
+function clearAll(){ inp.value=''; document.getElementById('out').textContent='—'; }
+function setEx(s){ inp.value=s; calc(); }
+// Парсер: токены, приоритет ^ > * / > + -
+function tokenize(s){
+  s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,'');
+  let toks=[]; let i=0;
+  while(i<s.length){
+    let c=s[i];
+    if(/[0-9.]/.test(c)){ let j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++; toks.push({t:'num',v:s.slice(i,j)}); i=j; }
+    else if(c==='-' ){
+      // унарный минус: в начале, после ( или после оператора -> приклеиваем к числу
+      let prev=toks[toks.length-1];
+      let isUnary=!prev || prev.v==='(' || (prev.t==='op' && prev.v!==')');
+      let next=s[i+1];
+      if(isUnary && next && /[0-9.]/.test(next)){
+        let j=i+1; while(j<s.length && /[0-9.]/.test(s[j])) j++; toks.push({t:'num',v:s.slice(i,j)}); i=j;
+      } else if(isUnary && next==='('){
+        // -(...) -> -1 * (...)
+        toks.push({t:'num',v:'-1'}); toks.push({t:'op',v:'*'}); i++;
+      } else { toks.push({t:'op',v:'-'}); i++; }
+    }
+    else if('+-*/^()'.includes(c)){ toks.push({t:'op',v:c}); i++; }
+    else { throw new Error('Непонятный символ: '+c); }
+  }
+  return toks;
+}
+function isIntStr(s){ return /^-?\d+$/.test(s); }
+// BigInt pow для целых
+function powBig(a,b){
+  // a,b BigInt, b>=0
+  let r=1n; for(let i=0n;i<b;i++) r*=a; return r;
+}
+function evalTokens(toks){
+  // Shunting-yard -> RPN
+  let prec={'^':3,'*':2,'/':2,'+':1,'-':1};
+  let right={'^':true};
+  let out=[]; let st=[];
+  for(let k=0;k<toks.length;k++){
+    let tk=toks[k];
+    if(tk.t==='num') out.push(tk);
+    else if(tk.v==='(') st.push(tk);
+    else if(tk.v===')'){ while(st.length && st[st.length-1].v!=='(') out.push(st.pop()); if(!st.length) throw new Error('Скобка не закрыта'); st.pop(); }
+    else {
+
+      while(st.length && st[st.length-1].v!=='('){
+        let top=st[st.length-1].v;
+        if(prec[top]>prec[tk.v] || (prec[top]===prec[tk.v] && !right[tk.v])) out.push(st.pop()); else break;
+      }
+      st.push(tk);
+    }
+  }
+  while(st.length){ let x=st.pop(); if(x.v==='(') throw new Error('Скобка не закрыта'); out.push(x); }
+  return out;
+}
+function fmtFullFromFloat(v){
+  let s=String(v); if(!s.includes('e') && !s.includes('E')) return s;
+  let [mant,exp]=s.split(/[eE]/); exp=parseInt(exp); let neg=mant.startsWith('-'); if(neg) mant=mant.slice(1);
+  let [ip,fp='']=mant.split('.'); let digits=ip+fp; let point=ip.length+exp;
+  if(point<=0) return (neg?'-':'')+'0.'+'0'.repeat(-point)+digits;
+  if(point>=digits.length) return (neg?'-':'')+digits+'0'.repeat(point-digits.length);
+  return (neg?'-':'')+digits.slice(0,point)+'.'+digits.slice(point);
+}
+
+
+function convenientForm(finalStr){
+  // Возвращает "3.48 × 10^-11" для очень маленьких / больших чисел
+  let clean=finalStr.trim();
+  // Если уже дробь вида "1 / ..." - берем десятичную часть после =
+  if(clean.includes('=')) clean=clean.split('=').pop().trim();
+  if(!/^-?\d*\.?\d+$/.test(clean)) return null;
+  let neg=clean.startsWith('-'); let abs=neg?clean.slice(1):clean;
+  // Убираем ведущие нули
+  let v=parseFloat(clean); if(!isFinite(v) || v===0) return null;
+  let av=Math.abs(v);
+  if(av>=0.001 && av<1000000) return null; // обычные числа не трогаем
+  let exp=Math.floor(Math.log10(av));
+  let mant=av/Math.pow(10,exp);
+  // Округляем мантиссу до 3 значащих цифр: 3.485 -> 3.49
+  let mantStr=(Math.round(mant*100)/100).toString();
+  // Если округление дало 10 - поправляем
+  if(parseFloat(mantStr)>=10){ mantStr='1'; exp+=1; }
+  // Второй вариант - как ты просил: 34.8 × 10^-8 (мантисса до 100)
+  let mant2=av/Math.pow(10,exp-1);
+  let mant2Str=(Math.round(mant2*10)/10).toString();
+  let supExp=(e)=>{const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(e).split('').map(c=>m[c]||c).join('')};
+  let main=`${neg?'-':''}${mantStr} × 10${supExp(exp)}`;
+  let alt=`${neg?'-':''}${mant2Str} × 10${supExp(exp-1)}`;
+  return {main, alt, exp};
+}
+
+function gcdBig(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b!==0n){ let t=a%b; a=b; b=t; } return a; }
+function factorSmall(n){
+  // разложение на простые до 100
+  let x=n<0n?-n:n; if(x===0n) return '0';
+  let parts=[]; let primes=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+  for(let pr of primes){ let c=0n; while(x%pr===0n){ x/=pr; c++; } if(c>0n) parts.push(pr.toString()+(c>1n?'^'+c.toString():'')); }
+  if(x>1n) parts.push(x.toString()+' (остаток)');
+  return parts.join(' × ');
+}
+function shortForms(finalStr, expr){
+  let out=[];
+  let conv=convenientForm(finalStr);
+  if(conv){ out.push(`<b>Удобная запись:</b> <b>${finalStr}</b> = <b>${conv.main}</b> — то же самое, но без кучи нулей<br>Ещё вариант: <b>${conv.alt}</b> — как ты и хотел, мантисса побольше`); }
+  // Если дробь вида 1 / N или a / b уже в финальном - пробуем сократить через рациональный подсчет
+  // 1) Целое число с нулями в конце
+  if(/^-?\d+$/.test(finalStr)){
+    let neg=finalStr.startsWith('-'); let digits=neg?finalStr.slice(1):finalStr;
+    let zeros=0; for(let i=digits.length-1;i>=0 && digits[i]==='0';i--) zeros++;
+    if(zeros>=3){
+      let mant=digits.slice(0,digits.length-zeros);
+      out.push(`<b>${finalStr}</b> = <b>${neg?'-':''}${mant} × 10<sup>${zeros}</sup></b> — ${zeros} нулей не пишем, пишем степень 10`);
+    }
+    // Степень двойки?
+    try{
+      let n=BigInt(finalStr);
+      let isPow2=false; let p=0n; let tmp=n<0n?-n:n;
+      if(tmp>1n){ while(tmp%2n===0n){ tmp/=2n; p++; } if(tmp===1n) isPow2=true; }
+      if(isPow2) out.push(`Это степень двойки: <b>${neg?'-':''}2<sup>${p.toString()}</sup></b>`);
+      // Разложение
+      if(digits.length<=19){
+        let f=factorSmall(n);
+        if(f && !f.includes('остаток') || zeros>0) out.push(`Разложение: <b>${factorSmall(n)}</b>`);
+      }
+    }catch(e){}
+    // Делится?
+    try{
+      let n=BigInt(finalStr);
+      let divs=[]; for(let d of [2n,3n,4n,5n,8n,10n,100n,1000n]) if(n%d===0n) divs.push(d.toString());
+      if(divs.length) out.push(`Можно сократить / поделить на: <b>${divs.join(', ')}</b> — например ${finalStr} / ${divs[divs.length-1]} = ${(n/BigInt(divs[divs.length-1])).toString()}`);
+    }catch(e){}
+  }
+  // 2) Дробь вида 0.xxx из деления - показываем как сокращённую дробь
+  // Пробуем вычислить рационально: если в выражении есть / и нет десятичных, считаем дробь
+  try{
+    if(expr.includes('/') && !expr.includes('.')){
+      // Очень просто: берём последний результат как decimal, ищем дробь через перебор знаменателя до 1000 для вида 0.xxx
+      // Но лучше: если finalStr содержит '.' и короткий, ищем дробь
+      if(finalStr.includes('.') && finalStr.length<20){
+        // перебор знаменателя
+        let val=parseFloat(finalStr);
+        for(let den=2; den<=1000; den++){
+          let num=Math.round(val*den);
+          if(Math.abs(num/den - val) < 1e-9){
+            let g=gcdBig(BigInt(num), BigInt(den));
+            let sn=BigInt(num)/g; let sd=BigInt(den)/g;
+            if(sd!==1n) out.push(`Дробь: <b>${finalStr} = ${sn.toString()} / ${sd.toString()}</b> — сократили на ${g.toString()}, писать так короче`);
+            break;
+          }
+        }
+      }
+    }
+  }catch(e){}
+  // 3) Если в примере есть деление степеней - правило сокращения
+  if(/(\d+)\^(\d+)\s*\/\s*\1\^(\d+)/.test(expr)){
+    let m=expr.match(/(\d+)\^(\d+)\s*\/\s*\1\^(\d+)/);
+    let base=m[1], a1=parseInt(m[2]), a2=parseInt(m[3]);
+    let diff=a1-a2;
+    if(diff>0) out.push(`Правило: <b>${base}^${a1} / ${base}^${a2} = ${base}^${diff}</b> — степени при делении вычитаются, не надо считать огромные числа`);
+    else if(diff<0) out.push(`Правило: <b>${base}^${a1} / ${base}^${a2} = 1 / ${base}^${-diff}</b>`);
+    else out.push(`Правило: <b>${base}^${a1} / ${base}^${a2} = 1</b>`);
+  }
+  // 4) Если в примере есть умножение одинаковых оснований
+  if(/(\d+)\^(\d+)\s*\*\s*\1\^(\d+)/.test(expr)){
+    let m=expr.match(/(\d+)\^(\d+)\s*\*\s*\1\^(\d+)/);
+    out.push(`Правило: <b>${m[1]}^${m[2]} × ${m[1]}^${m[3]} = ${m[1]}^${parseInt(m[2])+parseInt(m[3])}</b> — при умножении степени складываются`);
+  }
+  if(out.length===0) out.push('Тут сокращать нечего — число уже короткое.');
+  return out.join('<br>');
+}
+
+function calc(){
+  let expr=inp.value.trim(); if(!expr){ document.getElementById('out').textContent='Введи пример'; return; }
+  document.getElementById('formula').textContent=expr+' =';
+  try{
+    let toks=tokenize(expr); let rpn=evalTokens(toks);
+    let steps=[]; let stack=[];
+    // Для шагов: будем считать в RPN, запоминаем каждое действие
+    for(let tk of rpn){
+      if(tk.t==='num'){
+        // сохраняем как строку, и как значение (BigInt если целое, иначе Number)
+        let v=tk.v;
+        if(isIntStr(v)) stack.push({s:v, big:BigInt(v), isBig:true});
+        else stack.push({s:v, num:parseFloat(v), isBig:false});
+      } else {
+        let b=stack.pop(); let a=stack.pop(); if(!a||!b) throw new Error('Не хватает числа');
+        let res, stepText;
+        if(tk.v==='^'){
+          if(a.isBig && b.isBig && b.big>=0n && b.big<=1000n){
+            let r=powBig(a.big,b.big); res={s:r.toString(), big:r, isBig:true};
+            stepText=`${a.s} ^ ${b.s} = ${r.toString()}`;
+          } else if(a.isBig && b.isBig && b.big<0n){
+            let pos=-b.big; let denom=powBig(a.big,pos); let denomStr=denom.toString();
+            // длинное деление 1/denom до 20 знаков
+            let resStr='0.'; let rem=1n; let d=denom; for(let i=0;i<20;i++){ rem*=10n; let q=rem/d; resStr+=q.toString(); rem=rem%d; if(rem===0n) break; }
+            res={s:resStr, num:1/Number(denom), isBig:false};
+            stepText=`${a.s} ^ ${b.s} = 1 / ${a.s}^${pos.toString()} = 1 / ${denomStr} = ${resStr}`;
+          } else {
+            let v=Math.pow(a.isBig?Number(a.big):a.num, b.isBig?Number(b.big):b.num);
+            let fs=fmtFullFromFloat(v); res={s:fs, num:v, isBig:false};
+            stepText=`${a.s} ^ ${b.s} = ${fs}`;
+          }
+        } else if(tk.v==='*'){
+          if(a.isBig && b.isBig){ let r=a.big*b.big; res={s:r.toString(), big:r, isBig:true}; stepText=`${a.s} × ${b.s} = ${r.toString()}`; }
+          else { let v=(a.isBig?Number(a.big):a.num)*(b.isBig?Number(b.big):b.num); let fs=fmtFullFromFloat(v); res={s:fs, num:v, isBig:false}; stepText=`${a.s} × ${b.s} = ${fs}`; }
+        } else if(tk.v==='/'){
+          if(a.isBig && b.isBig && b.big!==0n && a.big%b.big===0n){ let r=a.big/b.big; res={s:r.toString(), big:r, isBig:true}; stepText=`${a.s} ÷ ${b.s} = ${r.toString()}`; }
+          else { let v=(a.isBig?Number(a.big):a.num)/(b.isBig?Number(b.big):b.num); if(!isFinite(v)) throw new Error('Деление на 0'); let fs=fmtFullFromFloat(v); res={s:fs, num:v, isBig:false}; stepText=`${a.s} ÷ ${b.s} = ${fs}`; }
+        } else if(tk.v==='+'){
+          if(a.isBig && b.isBig){ let r=a.big+b.big; res={s:r.toString(), big:r, isBig:true}; stepText=`${a.s} + ${b.s} = ${r.toString()}`; }
+          else { let v=(a.isBig?Number(a.big):a.num)+(b.isBig?Number(b.big):b.num); let fs=fmtFullFromFloat(v); res={s:fs, num:v, isBig:false}; stepText=`${a.s} + ${b.s} = ${fs}`; }
+        } else if(tk.v==='-'){
+          if(a.isBig && b.isBig){ let r=a.big-b.big; res={s:r.toString(), big:r, isBig:true}; stepText=`${a.s} − ${b.s} = ${r.toString()}`; }
+          else { let v=(a.isBig?Number(a.big):a.num)-(b.isBig?Number(b.big):b.num); let fs=fmtFullFromFloat(v); res={s:fs, num:v, isBig:false}; stepText=`${a.s} − ${b.s} = ${fs}`; }
+        }
+        steps.push(stepText); stack.push(res);
+      }
+    }
+    if(stack.length!==1) throw new Error('Проверь пример — лишнее число или знак');
+    let final=stack[0].s;
+    let _c=convenientForm(final); document.getElementById('out').textContent=final + (_c ? '  =  '+_c.main : '');
+    let digits=final.replace('-','').replace('.','').replace('/','').length;
+    // Обычный калькулятор для сравнения
+    let usual=''; try{ usual=String(eval(expr.replace(/\^/g,'**'))); }catch(e){ usual='?'; }
+    let _conv=convenientForm(final); document.getElementById('meta').textContent=`Цифр в ответе: ${digits} • Обычный калькулятор показал бы: ${usual}`;
+    let stepsHtml=steps.map((s,i)=>`<b>Шаг ${i+1}:</b> ${s}`).join('<br>')+`<br><b>Ответ:</b> ${final}`;
+    document.getElementById('steps').innerHTML=stepsHtml;
+    document.getElementById('shortText').innerHTML=shortForms(final, expr);
+  }catch(e){
+    document.getElementById('out').textContent='Ошибка';
+    document.getElementById('meta').textContent='';
+    document.getElementById('steps').innerHTML=`<span class="err">${e.message}</span><br>Пример: 2^3 + 5^2 * 3 или (2+3)^2`;
+  }
+}
+calc();
+
+const G_CONST = 6.67e-11;
+const PI = Math.PI;
+function fmtNum(v){
+  if(!isFinite(v)) return 'Слишком большое';
+  let full=fmtFullFromFloat(v);
+  let conv=convenientForm(String(v));
+  return conv ? full + '  =  ' + conv.main + '  (ещё: '+conv.alt+')' : full;
+}
+function onFormula(){
+  let v=document.getElementById('formulaSel').value;
+  let h=document.getElementById('fInputs'); let map={
+    grav:`<label>масса 1, m1 (кг)</label><input id="fi1" type="text" value="1000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>масса 2, m2 (кг)</label><input id="fi2" type="text" value="1000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>расстояние r (м)</label><input id="fi3" type="text" value="10" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    gplanet:`<label>масса планеты M (кг) — например Земля 5.97 × 10²⁴</label><input id="fi1" type="text" value="5.97e24" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>радиус r (м) — Земля 6371000</label><input id="fi2" type="text" value="6371000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    orbit:`<label>масса M (кг)</label><input id="fi1" type="text" value="5.97e24" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>радиус орбиты r (м)</label><input id="fi2" type="text" value="6771000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    circ:`<label>радиус r</label><input id="fi1" type="text" value="5" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    area:`<label>радиус r</label><input id="fi1" type="text" value="5" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    sphereV:`<label>радиус r</label><input id="fi1" type="text" value="3" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    sphereS:`<label>радиус r</label><input id="fi1" type="text" value="3" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    centr:`<label>скорость v (м/с)</label><input id="fi1" type="text" value="10" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>радиус r (м)</label><input id="fi2" type="text" value="5" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    gh:`<label>масса планеты M (кг) — Земля 5.97e24</label><input id="fi1" type="text" value="5.97e24" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>радиус планеты R (м) — Земля 6371000</label><input id="fi2" type="text" value="6371000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>высота h (м)</label><input id="fi3" type="text" value="100000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    ep:`<label>масса m (кг)</label><input id="fi1" type="text" value="10" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>g (обычно 9.8)</label><input id="fi2" type="text" value="9.8" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>высота h (м)</label><input id="fi3" type="text" value="20" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    vfall:`<label>g (обычно 9.8)</label><input id="fi1" type="text" value="9.8" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>высота h (м)</label><input id="fi2" type="text" value="20" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    hfall:`<label>скорость v (м/с)</label><input id="fi1" type="text" value="20" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>g (обычно 9.8)</label><input id="fi2" type="text" value="9.8" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    tfall:`<label>высота h (м)</label><input id="fi1" type="text" value="20" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>g (обычно 9.8)</label><input id="fi2" type="text" value="9.8" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+    weight_h:`<label>масса тела m (кг)</label><input id="fi1" type="text" value="70" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>масса планеты M — Земля 5.97e24</label><input id="fi2" type="text" value="5.97e24" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>радиус R (м)</label><input id="fi3" type="text" value="6371000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px;margin-bottom:8px"><label>высота h (м)</label><input id="fi4" type="text" value="100000" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:18px">`,
+  };
+  h.innerHTML=map[v]||'';
+  let formulas={grav:'F = G × m1 × m2 / r²', gplanet:'g = G × M / r²', orbit:'v = √(G × M / r)', circ:'C = 2 × π × r', area:'S = π × r²', sphereV:'V = 4/3 × π × r³', sphereS:'S = 4 × π × r²', centr:'a = v² / r', gh:'g(h) = G × M / (R + h)²', ep:'Ep = m × g × h', vfall:'v = √(2 × g × h)', hfall:'h = v² / (2 × g)', tfall:'t = √(2 × h / g)', weight_h:'F = m × g(h)'};
+  document.getElementById('fFormula').textContent=formulas[v];
+}
+function parseNum(str){ return parseFloat(String(str).replace(',','.').replace('×10','e').replace('× 10','e').replace('·10','e')); }
+function calcFormula(){
+  let v=document.getElementById('formulaSel').value;
+  try{
+    let res, steps='';
+    if(v==='grav'){
+      let m1=parseNum(document.getElementById('fi1').value), m2=parseNum(document.getElementById('fi2').value), r=parseNum(document.getElementById('fi3').value);
+      res=G_CONST*m1*m2/(r*r);
+      steps=`<b>Шаг 1:</b> G = 6.67 × 10⁻¹¹<br><b>Шаг 2:</b> F = 6.67 × 10⁻¹¹ × ${m1} × ${m2} / ${r}²<br><b>Шаг 3:</b> Сначала числитель: 6.67 × 10⁻¹¹ × ${m1} × ${m2} = ${fmtFullFromFloat(G_CONST*m1*m2)}<br><b>Шаг 4:</b> Делим на r² = ${r*r}<br><b>Ответ:</b> ${fmtNum(res)} Н`;
+    } else if(v==='gplanet'){
+      let M=parseNum(document.getElementById('fi1').value), r=parseNum(document.getElementById('fi2').value);
+      res=G_CONST*M/(r*r);
+      steps=`<b>Шаг 1:</b> g = G × M / r²<br><b>Шаг 2:</b> g = 6.67 × 10⁻¹¹ × ${M} / ${r}²<br><b>Шаг 3:</b> r² = ${fmtFullFromFloat(r*r)}<br><b>Ответ:</b> ${fmtNum(res)} м/с² — на Земле должно быть ~9.8`;
+    } else if(v==='orbit'){
+      let M=parseNum(document.getElementById('fi1').value), r=parseNum(document.getElementById('fi2').value);
+      res=Math.sqrt(G_CONST*M/r);
+      steps=`<b>Шаг 1:</b> v = √(G × M / r)<br><b>Шаг 2:</b> G × M / r = ${fmtFullFromFloat(G_CONST*M/r)}<br><b>Ответ:</b> ${fmtNum(res)} м/с`;
+    } else if(v==='circ'){
+      let r=parseNum(document.getElementById('fi1').value); res=2*PI*r; steps=`<b>Шаг 1:</b> C = 2 × π × r = 2 × 3.14 × ${r}<br><b>Ответ:</b> ${fmtNum(res)}`;
+    } else if(v==='area'){
+      let r=parseNum(document.getElementById('fi1').value); res=PI*r*r; steps=`<b>Шаг 1:</b> S = π × r² = 3.14 × ${r}² = 3.14 × ${r*r}<br><b>Ответ:</b> ${fmtNum(res)}`;
+    } else if(v==='sphereV'){
+      let r=parseNum(document.getElementById('fi1').value); res=4/3*PI*r*r*r; steps=`<b>Шаг 1:</b> V = 4/3 × π × r³ = 4/3 × 3.14 × ${r}³<br><b>Шаг 2:</b> r³ = ${r*r*r}<br><b>Ответ:</b> ${fmtNum(res)}`;
+    } else if(v==='sphereS'){
+      let r=parseNum(document.getElementById('fi1').value); res=4*PI*r*r; steps=`<b>Шаг 1:</b> S = 4 × π × r² = 4 × 3.14 × ${r}²<br><b>Ответ:</b> ${fmtNum(res)}`;
+    } else if(v==='centr'){
+      let vel=parseNum(document.getElementById('fi1').value), r=parseNum(document.getElementById('fi2').value); res=vel*vel/r; steps=`<b>Шаг 1:</b> a = v² / r = ${vel}² / ${r} = ${vel*vel} / ${r}<br><b>Ответ:</b> ${fmtNum(res)} м/с²`;
+    }
+    else if(v==='gh'){
+      let M=parseNum(document.getElementById('fi1').value), R=parseNum(document.getElementById('fi2').value), h=parseNum(document.getElementById('fi3').value);
+      let Rh=R+h; res=G_CONST*M/(Rh*Rh);
+      steps=`<b>Шаг 1:</b> Сначала полное расстояние: R + h = ${R} + ${h} = ${Rh} м<br><b>Шаг 2:</b> g(h) = G × M / (R+h)² = 6.67 × 10⁻¹¹ × ${M} / ${Rh}²<br><b>Шаг 3:</b> (R+h)² = ${fmtFullFromFloat(Rh*Rh)}<br><b>Ответ:</b> ${fmtNum(res)} м/с² — на высоте g меньше, чем на поверхности (9.8)`;
+    } else if(v==='ep'){
+      let m=parseNum(document.getElementById('fi1').value), g=parseNum(document.getElementById('fi2').value), h=parseNum(document.getElementById('fi3').value);
+      res=m*g*h; steps=`<b>Шаг 1:</b> Ep = m × g × h = ${m} × ${g} × ${h}<br><b>Шаг 2:</b> ${m} × ${g} = ${m*g}<br><b>Ответ:</b> ${fmtNum(res)} Дж`;
+    } else if(v==='vfall'){
+      let g=parseNum(document.getElementById('fi1').value), h=parseNum(document.getElementById('fi2').value);
+      res=Math.sqrt(2*g*h); steps=`<b>Шаг 1:</b> v = √(2 × g × h) = √(2 × ${g} × ${h}) = √${2*g*h}<br><b>Ответ:</b> ${fmtNum(res)} м/с`;
+    } else if(v==='hfall'){
+      let vel=parseNum(document.getElementById('fi1').value), g=parseNum(document.getElementById('fi2').value);
+      res=vel*vel/(2*g); steps=`<b>Шаг 1:</b> h = v² / (2 × g) = ${vel}² / (2 × ${g}) = ${vel*vel} / ${2*g}<br><b>Ответ:</b> ${fmtNum(res)} м`;
+    } else if(v==='tfall'){
+      let h=parseNum(document.getElementById('fi1').value), g=parseNum(document.getElementById('fi2').value);
+      res=Math.sqrt(2*h/g); steps=`<b>Шаг 1:</b> t = √(2 × h / g) = √(2 × ${h} / ${g}) = √${2*h/g}<br><b>Ответ:</b> ${fmtNum(res)} сек`;
+    } else if(v==='weight_h'){
+      let m=parseNum(document.getElementById('fi1').value), M=parseNum(document.getElementById('fi2').value), R=parseNum(document.getElementById('fi3').value), h=parseNum(document.getElementById('fi4').value);
+      let Rh=R+h; let gh=G_CONST*M/(Rh*Rh); res=m*gh;
+      steps=`<b>Шаг 1:</b> R + h = ${R} + ${h} = ${Rh}<br><b>Шаг 2:</b> g на высоте: g(h) = G × M / (R+h)² = ${fmtNum(gh)} м/с²<br><b>Шаг 3:</b> F = m × g(h) = ${m} × ${fmtFullFromFloat(gh)}<br><b>Ответ:</b> ${fmtNum(res)} Н — на высоте вес меньше, чем на поверхности (${fmtNum(m*9.8)} Н)`;
+    }
+    document.getElementById('fOut').textContent=fmtNum(res);
+    document.getElementById('fSteps').innerHTML=steps;
+    document.getElementById('fMeta').textContent='G = 6.67 × 10⁻¹¹ • π = 3.14159...';
+  }catch(e){ document.getElementById('fOut').textContent='Ошибка — проверь числа'; }
+}
+onFormula();
+</script></body></html>
