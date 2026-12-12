@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калькулятор №2</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#000;color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:0 0 8px}.sub{color:#8a8a8e;margin:0 0 10px;font-size:13px}
+.card{background:#111;border-radius:20px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{padding:10px 14px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-weight:700;cursor:pointer}
+.tabs button.on{background:#5b8cff;color:#fff;border-color:#5b8cff}
+textarea,input,select{width:100%;padding:12px;border:none;border-radius:14px;font-size:18px;font-weight:700;outline:none;background:#1c1c1e;color:#fff}
+textarea{font-size:28px;min-height:70px;background:transparent;padding:6px 4px}
+.kb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.kb button{padding:18px 0;border-radius:999px;border:none;background:#1c1c1e;color:#fff;font-size:24px;font-weight:600;cursor:pointer}
+.kb button.op{background:#1e2a4a;color:#5b8cff}.kb button.eq{background:#5b8cff;color:#fff}
+.kb2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.kb2 button{padding:12px 0;border-radius:999px;border:none;background:#1c1c1e;color:#a0a0a5;font-size:15px;font-weight:700;cursor:pointer}
+.res{background:#1c1c1e;border-radius:14px;padding:12px;margin-top:10px}.res .big{font-size:26px;font-weight:800;word-break:break-all}
+.steps{background:#1c1c1e;border-radius:14px;padding:10px;margin-top:10px;line-height:1.6;font-size:14px;color:#fff}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row label{width:28px;font-weight:800}
+.row input[type=range]{flex:1;accent-color:#5b8cff}.row input[type=text]{width:110px}
+.small{color:#8a8a8e;font-size:13px}
+.exbtn{padding:8px 12px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;cursor:pointer}
+#miniKb{background:#111 !important;border-top:2px solid #2c2c2e !important}
+#miniKb button{background:#1c1c1e !important;color:#fff !important;border:none !important}
+</style></head>
+<body><div class="wrap"><h1>Калькулятор №2</h1><p class="sub">Степени, уравнения, формулы, дроби</p>
+<div class="tabs"><button id="t1" class="on" onclick="show(1)">Калькулятор</button><button id="t2" onclick="show(2)">Уравнения</button><button id="t3" onclick="show(3)">Формулы</button><button id="t4" onclick="show(4)">Дроби</button></div>
+
+<div id="p1" class="card">
+<textarea id="inp" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="caret-color:auto;cursor:text;-webkit-user-select:text;user-select:text;touch-action:manipulation">2^3 + 5^2 * 3</textarea>
+<div class="kb">
+<button onclick="clearCalc()" class="op">AC</button><button onclick="del()" class="op">⌫</button><button onclick="ins('-')" class="op">+/−</button><button onclick="ins('/')" class="op">÷</button>
+<button onclick="ins('7')">7</button><button onclick="ins('8')">8</button><button onclick="ins('9')">9</button><button onclick="ins('*')" class="op">×</button>
+<button onclick="ins('4')">4</button><button onclick="ins('5')">5</button><button onclick="ins('6')">6</button><button onclick="ins('-')" class="op">−</button>
+<button onclick="ins('1')">1</button><button onclick="ins('2')">2</button><button onclick="ins('3')">3</button><button onclick="ins('+')" class="op">+</button>
+<button onclick="ins('%')">%</button><button onclick="ins('0')">0</button><button onclick="ins('.')">,</button><button onclick="commit()" class="eq">=</button>
+</div>
+<button onclick="document.getElementById('kb2').style.display=document.getElementById('kb2').style.display==='none'?'grid':'none'" style="margin-top:10px;padding:10px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#8a8a8e;cursor:pointer;width:100%">Функции: √ log sin cos …</button>
+<div class="kb2" id="kb2" style="display:none">
+<button onclick="ins('√(')">√</button><button onclick="ins('log(')">log</button><button onclick="ins('sin(')">sin</button><button onclick="ins('cos(')">cos</button>
+<button onclick="ins('tan(')">tan</button><button onclick="ins('^')">^</button><button onclick="ins('(')">(</button><button onclick="ins(')')">)</button>
+<button onclick="copyRes()">Копировать</button><button onclick="ins('e')">e</button><button onclick="ins('00')">00</button><button onclick="ins(' ')">пробел</button>
+</div>
+<div class="res"><div class="small">Ответ</div><div class="big" id="out">—</div><div class="small" id="meta" style="margin-top:6px"></div></div>
+<div class="steps" id="steps"></div>
+<div class="card" style="margin-top:10px;background:#111"><h3 style="margin:0 0 8px">История</h3><div id="hist" class="small">Пока пусто</div><button onclick="clearHist()" style="margin-top:8px;padding:8px 12px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;cursor:pointer">Очистить историю</button></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="exbtn" onclick="setEx('2^64 - 1')">2^64 - 1</button><button class="exbtn" onclick="setEx('10^10')">10^10</button><button class="exbtn" onclick="setEx('2^-3')">2^-3</button><button class="exbtn" onclick="setEx('5^3 + 2^4')">5^3 + 2^4</button></div>
+</div>
+
+<div id="p2" class="card" style="display:none"><h3 style="margin:0 0 8px">Уравнения</h3><select id="etype" onchange="renderEq()"><option value="lin">Линейное: ax + b = 0</option><option value="quad" selected>Квадратное: ax² + bx + c = 0</option><option value="cubic">Кубическое: ax³ + bx² + cx + d = 0</option></select><div id="eqInputs"></div><div class="res"><div class="small">Ответ</div><div class="big" id="eqOut">—</div></div><div class="steps" id="eqSteps"></div><p class="small">Минус ставится: в поле можно написать -5, слайдер уходит до -1000.</p></div>
+
+<div id="p3" class="card" style="display:none"><h3 style="margin:0 0 8px">Формулы</h3><select id="ftype" onchange="renderF()"><option value="grav">F = G × m1 × m2 / r²</option><option value="gh">g(h) = G × M / (R + h)² — на высоте</option><option value="ep">Ep = m × g × h</option><option value="vfall">v = √(2 × g × h)</option><option value="hfall">h = v² / (2 × g)</option><option value="tfall">t = √(2 × h / g)</option><option value="weight_h">F = m × g(h) — вес на высоте</option></select><div id="fInputs"></div><div class="res"><div class="small">Ответ</div><div class="big" id="fOut">—</div></div><div class="steps" id="fSteps"></div></div>
+
+<div id="p4" class="card" style="display:none"><h3 style="margin:0 0 8px">Дроби</h3><p class="small">Считается сразу, как печатаешь. Добавляй сколько угодно дробей. Слева в каждой дроби — поле «целая».</p><div id="fracList" style="margin-top:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button onclick="addFrac()" style="padding:10px 14px;border-radius:999px;border:none;background:#5b8cff;color:#fff;font-weight:700;cursor:pointer">+ Добавить дробь</button><button onclick="clearFrac()" style="padding:10px 14px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;cursor:pointer">C — очистить</button></div><div class="res"><div class="small">Ответ дробью</div><div class="big" id="fracOut">—</div></div><div class="steps" id="fracSteps"></div></div>
+
+</div>
+<div id="miniKb" style="display:none;position:fixed;left:0;right:0;bottom:0;background:#111;border-top:2px solid #2c2c2e;padding:10px;z-index:99"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:760px;margin:0 auto"><button onclick="miniIns('7')">7</button><button onclick="miniIns('8')">8</button><button onclick="miniIns('9')">9</button><button onclick="miniIns('-')">−</button><button onclick="miniDel()">⌫</button><button onclick="miniClear()" style="background:#5b8cff !important;color:#fff">C</button><button onclick="miniIns('4')">4</button><button onclick="miniIns('5')">5</button><button onclick="miniIns('6')">6</button><button onclick="miniIns('.')">.</button><button onclick="miniIns('*')">×</button><button onclick="miniHide()">Скрыть</button><button onclick="miniIns('1')">1</button><button onclick="miniIns('2')">2</button><button onclick="miniIns('3')">3</button><button onclick="miniIns('0')">0</button><button onclick="miniIns('e')">e</button><button onclick="miniIns('00')">00</button></div></div>
+<style>#miniKb button{padding:12px 0;border-radius:12px;border:none;background:#1c1c1e;color:#fff;font-size:18px;font-weight:700;cursor:pointer}</style>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<script>
+
+const inp=document.getElementById('inp');
+inp.addEventListener('input',calc);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit();}});
+function ins(s){let st=inp.selectionStart??inp.value.length;let en=inp.selectionEnd??inp.value.length;inp.value=inp.value.slice(0,st)+s+inp.value.slice(en);inp.focus();inp.setSelectionRange(st+s.length,st+s.length);calc();}
+function clearCalc(){inp.value='';calc();}
+function del(){inp.value=inp.value.slice(0,-1);calc();}
+function setEx(s){inp.value=s;calc();}
+function fmtFull(n){if(!isFinite(n))return '—';if(Number.isInteger(n)&&Math.abs(n)<1e21)return n.toString();let s=n.toString();if(s.includes('e')||s.includes('E')){let [m,e]=s.split(/[eE]/);e=e.replace(/^\+/,'');return m+' × 10^'+e;}return s;}
+function fmtNum(n){if(!isFinite(n))return '—';let full=fmtFull(n);if(full.length>40){let e=Math.floor(Math.log10(Math.abs(n)));let m=n/Math.pow(10,e);return full+' ( '+m.toFixed(2)+' × 10^'+e+' )';}return full;}
+function tokenize(s){s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,'');let t=[];let i=0;while(i<s.length){if(s.slice(i,i+3)==='sin'||s.slice(i,i+3)==='cos'||s.slice(i,i+3)==='tan'||s.slice(i,i+3)==='log'){t.push(s.slice(i,i+3));i+=3;continue;}let c=s[i];if(/[0-9.]/.test(c)||(c==='e'&&i>0&&/[0-9.]/.test(s[i-1]))){let j=i;if(s[j]==='e'){j++;}let num='';while(j<s.length&&/[0-9.eE+-]/.test(s[j])){if((s[j]==='+'||s[j]==='-')&&s[j-1]!=='e'&&s[j-1]!=='E')break;num+=s[j];j++;}t.push(parseFloat(num||'0'));i=j;continue;}if(c==='-'){if(t.length===0||['+','-','*','/','^','('].includes(t[t.length-1])){let j=i+1;let num='-';while(j<s.length&&/[0-9.eE+-]/.test(s[j])){if((s[j]==='+'||s[j]==='-')&&s[j-1]!=='e')break;num+=s[j];j++;}t.push(parseFloat(num));i=j;continue;}t.push('-');i++;continue;}t.push(c);i++;}return t;}
+
+function commit(){
+  let expr = inp.value.trim();
+  let ans = document.getElementById('out').textContent.trim();
+  if(!expr || !ans || ans==='—' || ans==='Ошибка' || ans==='Проверь пример') return;
+  saveHist(expr, ans);
+  inp.value = ans;
+  document.getElementById('out').textContent='—';
+  document.getElementById('steps').innerHTML='Введи действие: + − × ÷ √ sin cos log';
+  inp.focus();
+  try{ let pos=inp.value.length; inp.setSelectionRange(pos,pos); }catch(e){}
+}
+function calc(){let s=inp.value.trim();s=s.replace(/([0-9.]+)%/g,'($1/100)');
+  // просто число без действия - ответ не показываем
+  if(s==='' || /^[+-]?[0-9.,eE]+$/.test(s.replace(/\s/g,''))){document.getElementById('out').textContent='—';document.getElementById('steps').innerHTML='Введи действие: + − × ÷ √ sin cos log';return;}if(!s){document.getElementById('out').textContent='—';return;}try{let toks=tokenize(s);let pos=0;function peek(){return toks[pos];}function get(){return toks[pos++];}function parseE(){let v=parseT();while(peek()==='+'||peek()==='-'){let op=get();let r=parseT();v=op==='+'?v+r:v-r;}return v;}function parseT(){let v=parseP();while(peek()==='*'||peek()==='/'){let op=get();let r=parseP();v=op==='*'?v*r:v/r;}return v;}function parseP(){let v=parseU();if(peek()==='^'){get();let e=parseP();v=Math.pow(v,e);}return v;}function parseU(){let t=get();if(t==='('){let v=parseE();get();return v;}if(t==='-')return -parseU();if(t==='√'){let v=parseU();return Math.sqrt(v);}if(t==='sin'){let v=parseU();return Math.sin(v*Math.PI/180);}if(t==='cos'){let v=parseU();return Math.cos(v*Math.PI/180);}if(t==='tan'){let v=parseU();return Math.tan(v*Math.PI/180);}if(t==='log'){let v=parseU();return Math.log10(v);}return Number(t);}let res=parseE();document.getElementById('out').textContent=fmtNum(res);document.getElementById('meta').textContent='Полное число, без E';let st=`<b>Ты ввёл:</b> ${s}<br><b>Ответ:</b> ${fmtNum(res)}`;if(Math.abs(res)>=1e6||(Math.abs(res)<0.001&&res!==0)){let e=Math.floor(Math.log10(Math.abs(res)));let m=res/Math.pow(10,e);st+=`<br><b>Удобно:</b> ${m.toFixed(2)} × 10^${e}`;}document.getElementById('steps').innerHTML=st;}catch(e){document.getElementById('out').textContent='Проверь пример';}}
+
+function saveHist(expr,res){try{let a=JSON.parse(localStorage.getItem('calc_hist')||'[]');a.unshift(expr+' = '+res);a=a.slice(0,10);localStorage.setItem('calc_hist',JSON.stringify(a));renderHist();}catch(e){}}
+function renderHist(){try{let a=JSON.parse(localStorage.getItem('calc_hist')||'[]');let el=document.getElementById('hist');if(!a.length){el.textContent='Пока пусто';return;}el.innerHTML=a.map(x=>'<div style="padding:6px 0;border-bottom:1px solid #eee;cursor:pointer" onclick="setEx(this.textContent.split(\' = \')[0])">'+x+'</div>').join('');}catch(e){}}
+function clearHist(){localStorage.removeItem('calc_hist');renderHist();}
+function copyRes(){let t=document.getElementById('out').textContent;if(t&&t!=='—'){navigator.clipboard.writeText(t).then(()=>{alert('Скопировано: '+t)});}}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){let t=a%b;a=b;b=t;}return a||1;}
+
+
+let fracItems=[{w:'',n:'1',d:'2',op:'+'},{w:'',n:'1',d:'3',op:'+'}];
+function parseNumExpr(s){s=String(s).replace(/,/g,'.').trim();if(!s) return 0;if(s.includes('*')){return s.split('*').reduce((a,b)=>a*(parseFloat(b)||0),1);}if(s.includes('+')){return s.split('+').reduce((a,b)=>a+(parseFloat(b)||0),0);}return parseFloat(s)||0;}
+function renderFracList(){let c=document.getElementById('fracList');c.innerHTML=fracItems.map((it,i)=>{
+  let opSel = i===0 ? '<span style="width:34px;text-align:center;font-weight:800"></span>' : `<select onchange="fracItems[${i}].op=this.value;calcFrac()" style="width:56px;padding:10px"><option value="+" ${it.op=='+'?'selected':''}>+</option><option value="-" ${it.op=='-'?'selected':''}>-</option><option value="*" ${it.op=='*'?'selected':''}>×</option><option value="/" ${it.op=='/'?'selected':''}>÷</option></select>`;
+  return `<div style="display:flex;gap:8px;align-items:center;margin:8px 0">${opSel}<input type="text" inputmode="text" value="${it.w||''}" placeholder="целая" oninput="fracItems[${i}].w=this.value;calcFrac()" style="width:70px;text-align:center;padding:10px" title="Целая часть"><div style="text-align:center"><input type="text" inputmode="text" value="${it.n}" oninput="fracItems[${i}].n=this.value;calcFrac()" style="width:110px;text-align:center;padding:10px"><hr style="margin:4px 0"><input type="text" inputmode="text" value="${it.d}" oninput="fracItems[${i}].d=this.value;calcFrac()" style="width:110px;text-align:center;padding:10px"></div>${fracItems.length>1?`<button onclick="fracItems.splice(${i},1);renderFracList();calcFrac()" style="padding:8px 10px;border-radius:999px;border:1px solid #ddd;background:#1c1c1e;color:#fff;cursor:pointer">✕</button>`:''}</div>`;
+}).join('');}
+function addFrac(){fracItems.push({w:'',n:'1',d:'2',op:'+'});renderFracList();calcFrac();}
+function clearFrac(){fracItems=[{w:'',n:'',d:'',op:'+'}];renderFracList();calcFrac();}
+function calcFrac(){try{
+  if(!fracItems.length){document.getElementById('fracOut').innerHTML='—';return;}
+  function toImproper(it){let w=parseNumExpr(it.w||'0');let n=parseNumExpr(it.n||'0');let d=parseNumExpr(it.d||'1')||1;let num = w>=0 ? (w*d+n) : (w*d-n);return {num:num, den:d};}
+  let first=toImproper(fracItems[0]);
+  let rn=first.num, rd=first.den;
+  let expr = (fracItems[0].w?fracItems[0].w+' ': '')+fracItems[0].n+'/'+fracItems[0].d;
+  for(let i=1;i<fracItems.length;i++){
+    let it=fracItems[i]; let imp=toImproper(it); let n2=imp.num, d2=imp.den;
+    expr += ' '+it.op+' '+(it.w?it.w+' ':'')+it.n+'/'+it.d;
+    if(it.op==='+'){ rn=rn*d2+n2*rd; rd=rd*d2; }
+    if(it.op==='-'){ rn=rn*d2-n2*rd; rd=rd*d2; }
+    if(it.op==='*'){ rn=rn*n2; rd=rd*d2; }
+    if(it.op==='/'){ rn=rn*d2; rd=rd*n2; }
+    if(rd<0){rn=-rn;rd=-rd;}
+    let g=gcd(Math.round(rn),Math.round(rd)); rn=Math.round(rn)/g; rd=Math.round(rd)/g;
+  }
+  let g2=gcd(Math.round(rn),Math.round(rd)); rn=Math.round(rn)/g2; rd=Math.round(rd)/g2;
+  // смешанное число: выделяем целую часть
+  let sign = rn<0 ? '-' : '';
+  let aRn=Math.abs(rn), aRd=Math.abs(rd);
+  let whole=Math.trunc(aRn/aRd);
+  let rem=aRn-whole*aRd;
+  let outHtml, outText;
+  if(rem===0){ outHtml='<span style="font-size:30px;font-weight:800;background:#5b8cff;color:#fff;padding:2px 10px;border-radius:10px">'+sign+whole+'</span>'; outText=sign+whole; }
+  else if(whole===0){ outHtml='<span>'+sign+rem+'/'+aRd+'</span>'; outText=sign+rem+'/'+aRd; }
+  else{ outHtml='<span style="font-size:30px;font-weight:800;background:#5b8cff;color:#fff;padding:2px 10px;border-radius:10px">'+sign+whole+'</span> <span style="font-size:22px;font-weight:700">'+rem+'/'+aRd+'</span>'; outText=sign+whole+' '+rem+'/'+aRd; }
+  document.getElementById('fracOut').innerHTML = outHtml+'  <span style="font-size:14px;color:#8a8a8e">(≈ '+(rn/rd).toFixed(4)+')</span>';
+  document.getElementById('fracSteps').innerHTML = '<b>Ты ввёл:</b> '+expr+'<br><b>Ответ:</b> '+outText+' &nbsp; <span style="color:#8a8a8e">(неправильная дробь была бы '+rn+'/'+rd+')</span>';
+}catch(e){document.getElementById('fracOut').textContent='Проверь дроби';}
+}
+
+let activeInput=null;
+document.addEventListener('focusin',e=>{
+  let t=e.target;
+  if(t && t.tagName==='INPUT' && t.type==='text'){
+    // главное поле калькулятора - у него своя клавиатура, мини не показываем
+    if(t.id==='inp'){return;}
+    activeInput=t;
+    document.getElementById('miniKb').style.display='block';
+    // блокируем клавиатуру телефона
+    t.setAttribute('readonly','');
+    t.setAttribute('inputmode','none');
+  }
+});
+function miniIns(s){
+  if(!activeInput) return;
+  let st=activeInput.selectionStart??activeInput.value.length;
+  let en=activeInput.selectionEnd??activeInput.value.length;
+  activeInput.value=activeInput.value.slice(0,st)+s+activeInput.value.slice(en);
+  activeInput.dispatchEvent(new Event('input',{bubbles:true}));
+  // пересчет для дробей/формул/уравнений
+  if(activeInput.id && activeInput.id.startsWith('f')){ /* дроби - oninput уже в fracItems через oninput, но тут нужен ручной */ }
+  // вызываем пересчеты напрямую
+  try{ if(document.getElementById('p4').style.display!=='none') calcFrac(); }catch(e){}
+  try{ if(document.getElementById('p3').style.display!=='none') calcF(); }catch(e){}
+  try{ if(document.getElementById('p2').style.display!=='none'){ let v=parseFloat(activeInput.value); if(!isNaN(v) && activeInput.id && activeInput.id.startsWith('in_')){ let name=activeInput.id.slice(3); eqVals[name]=v; } calcEq(); } }catch(e){}
+  activeInput.focus();
+  if(activeInput.setSelectionRange){ try{activeInput.setSelectionRange(st+s.length,st+s.length);}catch(e){} }
+}
+function miniDel(){
+  if(!activeInput) return;
+  activeInput.value=activeInput.value.slice(0,-1);
+  activeInput.dispatchEvent(new Event('input',{bubbles:true}));
+  try{ if(document.getElementById('p4').style.display!=='none') calcFrac(); }catch(e){}
+  try{ if(document.getElementById('p3').style.display!=='none') calcF(); }catch(e){}
+  try{ if(document.getElementById('p2').style.display!=='none') calcEq(); }catch(e){}
+}
+function miniClear(){ if(!activeInput) return; activeInput.value=''; activeInput.dispatchEvent(new Event('input',{bubbles:true})); try{calcFrac();}catch(e){} try{calcF();}catch(e){} try{calcEq();}catch(e){} }
+function miniHide(){ document.getElementById('miniKb').style.display='none'; activeInput=null; }
+// при смене вкладки прячем мини-клавиатуру
+let _origShow = show;
+function show(n){try{document.getElementById('miniKb').style.display='none';}catch(e){}[1,2,3,4].forEach(i=>{document.getElementById('p'+i).style.display=i===n?'block':'none';document.getElementById('t'+i).className=i===n?'on':'';});}
+let eqVals={a:1,b:-5,c:-6,d:0};
+function renderEq(){let type=document.getElementById('etype').value;let h='';function slider(name,label){return `<div class="row"><label>${label}</label><input type="range" min="-1000" max="1000" step="1" value="${eqVals[name]}" oninput="eqVals.${name}=parseFloat(this.value);document.getElementById('in_${name}').value=this.value;calcEq()"><input type="text" id="in_${name}" value="${eqVals[name]}" oninput="let v=parseFloat(this.value);if(!isNaN(v)){eqVals.${name}=v;document.querySelector('input[type=range][oninput*=&quot;${name}&quot;]');}calcEq()" style="width:110px"><span style="font-size:13px;color:#8a8a8e">${name}</span></div>`;}if(type==='lin')h=slider('a','a')+slider('b','b');if(type==='quad')h=slider('a','a')+slider('b','b')+slider('c','c');if(type==='cubic')h=slider('a','a')+slider('b','b')+slider('c','c')+slider('d','d');document.getElementById('eqInputs').innerHTML=h;calcEq();}
+function calcEq(){let type=document.getElementById('etype').value;let {a,b,c,d}=eqVals;let out='',steps='';if(type==='lin'){if(a===0){out='Нет решения';}else{let x=-b/a;out='x = '+x;steps=`<b>Шаг:</b> ${a}x + ${b} = 0 → ${a}x = ${-b} → x = ${-b} / ${a} = ${x}`;}}if(type==='quad'){let D=b*b-4*a*c;steps=`<b>D = b² - 4ac = ${b}² - 4 × ${a} × ${c} = ${D}</b><br>`;if(D<0)out='Нет корней (D < 0)';else if(D===0){let x=-b/(2*a);out='x = '+x;steps+=`x = -b / 2a = ${-b} / ${2*a} = ${x}`;}else{let x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);out=`x₁ = ${x1.toFixed(4)}, x₂ = ${x2.toFixed(4)}`;steps+=`x₁ = (-b + √D) / 2a = ${x1.toFixed(4)}<br>x₂ = (-b - √D) / 2a = ${x2.toFixed(4)}`;}}if(type==='cubic'){out='Кубическое: попробуй a=1, b=-6, c=11, d=-6 → корни 1, 2, 3';steps=`Сейчас: ${a}x³ + ${b}x² + ${c}x + ${d} = 0<br>Подбери корни перебором делителей d: делители ${d} — проверь их в уравнении.`;}document.getElementById('eqOut').textContent=out;document.getElementById('eqSteps').innerHTML=steps;}
+const G=6.67e-11;
+function renderF(){let v=document.getElementById('ftype').value;let m={grav:`<label>m1 (кг)</label><input id="fi1" type="text" value="70" oninput="calcF()"><label>m2 (кг) — Земля 5.97e24</label><input id="fi2" type="text" value="5.97e24" oninput="calcF()"><label>r (м) — Земля 6371000</label><input id="fi3" type="text" value="6371000" oninput="calcF()">`,gh:`<label>M (кг)</label><input id="fi1" type="text" value="5.97e24" oninput="calcF()"><label>R (м)</label><input id="fi2" type="text" value="6371000" oninput="calcF()"><label>h (м)</label><input id="fi3" type="text" value="100000" oninput="calcF()">`,ep:`<label>m (кг)</label><input id="fi1" type="text" value="10" oninput="calcF()"><label>g (9.8)</label><input id="fi2" type="text" value="9.8" oninput="calcF()"><label>h (м)</label><input id="fi3" type="text" value="20" oninput="calcF()">`,vfall:`<label>g</label><input id="fi1" type="text" value="9.8" oninput="calcF()"><label>h (м)</label><input id="fi2" type="text" value="20" oninput="calcF()">`,hfall:`<label>v (м/с)</label><input id="fi1" type="text" value="20" oninput="calcF()"><label>g</label><input id="fi2" type="text" value="9.8" oninput="calcF()">`,tfall:`<label>h (м)</label><input id="fi1" type="text" value="20" oninput="calcF()"><label>g</label><input id="fi2" type="text" value="9.8" oninput="calcF()">`,weight_h:`<label>m (кг)</label><input id="fi1" type="text" value="70" oninput="calcF()"><label>M</label><input id="fi2" type="text" value="5.97e24" oninput="calcF()"><label>R (м)</label><input id="fi3" type="text" value="6371000" oninput="calcF()"><label>h (м)</label><input id="fi4" type="text" value="100000" oninput="calcF()">`};document.getElementById('fInputs').innerHTML=m[v]||'';calcF();}
+function pn(id){return parseFloat(document.getElementById(id).value.replace(',','.'))||0;}
+function calcF(){let v=document.getElementById('ftype').value;let res=0,steps='';try{if(v==='grav'){let m1=pn('fi1'),m2=pn('fi2'),r=pn('fi3');res=G*m1*m2/(r*r);steps=`F = 6.67 × 10⁻¹¹ × ${m1} × ${m2} / ${r}² = ${fmtNum(res)} Н`;}if(v==='gh'){let M=pn('fi1'),R=pn('fi2'),h=pn('fi3');let Rh=R+h;res=G*M/(Rh*Rh);steps=`R+h = ${Rh}<br>g(h) = G×M/(R+h)² = ${fmtNum(res)} м/с² — меньше 9.8`;}if(v==='ep'){let m=pn('fi1'),g=pn('fi2'),h=pn('fi3');res=m*g*h;steps=`Ep = ${m} × ${g} × ${h} = ${fmtNum(res)} Дж`;}if(v==='vfall'){let g=pn('fi1'),h=pn('fi2');res=Math.sqrt(2*g*h);steps=`v = √(2×${g}×${h}) = ${fmtNum(res)} м/с`;}if(v==='hfall'){let vel=pn('fi1'),g=pn('fi2');res=vel*vel/(2*g);steps=`h = ${vel}² / (2×${g}) = ${fmtNum(res)} м`;}if(v==='tfall'){let h=pn('fi1'),g=pn('fi2');res=Math.sqrt(2*h/g);steps=`t = √(2×${h}/${g}) = ${fmtNum(res)} сек`;}if(v==='weight_h'){let m=pn('fi1'),M=pn('fi2'),R=pn('fi3'),h=pn('fi4');let Rh=R+h;let gh=G*M/(Rh*Rh);res=m*gh;steps=`g на высоте = ${fmtNum(gh)} м/с²<br>F = ${m} × ${fmtNum(gh)} = ${fmtNum(res)} Н (на поверхности ${fmtNum(m*9.8)} Н)`;}}catch(e){res=0;}document.getElementById('fOut').textContent=fmtNum(res);document.getElementById('fSteps').innerHTML=steps;}
+renderEq();renderF();calc();renderHist();renderFracList();calcFrac();
+
+</script></body></html>
