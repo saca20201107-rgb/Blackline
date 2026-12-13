@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калькулятор №2</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#000;color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:0 0 8px}.sub{color:#8a8a8e;margin:0 0 10px;font-size:13px}
+.card{background:#111;border-radius:20px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{padding:10px 14px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-weight:700;cursor:pointer}
+.tabs button.on{background:#5b8cff;color:#fff;border-color:#5b8cff}
+textarea,input,select{width:100%;padding:12px;border:none;border-radius:14px;font-size:18px;font-weight:700;outline:none;background:#1c1c1e;color:#fff}
+textarea{font-size:28px;min-height:70px;background:transparent;padding:6px 4px}
+.kb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.kb button{padding:18px 0;border-radius:999px;border:none;background:#1c1c1e;color:#fff;font-size:24px;font-weight:600;cursor:pointer}
+.kb button.op{background:#1e2a4a;color:#5b8cff}.kb button.eq{background:#5b8cff;color:#fff}
+.kb2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.kb2 button{padding:12px 0;border-radius:999px;border:none;background:#1c1c1e;color:#a0a0a5;font-size:15px;font-weight:700;cursor:pointer}
+.res{background:#1c1c1e;border-radius:14px;padding:12px;margin-top:10px}.res .big{font-size:26px;font-weight:800;word-break:break-all}
+.steps{background:#1c1c1e;border-radius:14px;padding:10px;margin-top:10px;line-height:1.6;font-size:14px;color:#fff}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row label{width:28px;font-weight:800}
+.row input[type=range]{flex:1;accent-color:#5b8cff}.row input[type=text]{width:110px}
+.small{color:#8a8a8e;font-size:13px}
+.exbtn{padding:8px 12px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;cursor:pointer}
+#miniKb{background:#111 !important;border-top:2px solid #2c2c2e !important}
+#miniKb button{background:#1c1c1e !important;color:#fff !important;border:none !important}
+</style>
+<style>
+#p3{padding:10px !important}
+#p3 h3{font-size:16px !important;margin-bottom:6px !important}
+#p3 .res{margin:8px 0 !important;padding:10px !important}
+#p3 .big{font-size:28px !important}
+#p3 .steps{margin-top:6px !important;padding:8px !important;font-size:14px !important}
+#gBlock2{margin:6px 0 !important;padding:8px !important}
+#gBlock2 .exbtn{padding:6px 10px !important;font-size:13px !important}
+#fInputs2 input{padding:8px !important;font-size:16px !important}
+</style>
+</head>
+<body><div class="wrap"><h1>Калькулятор №2</h1><p class="sub">Степени, уравнения, формулы, дроби</p>
+<div class="tabs"><button id="t1" class="on" onclick="show(1)">Калькулятор</button><button id="t2" onclick="show(2)">Уравнения</button><button id="t3" onclick="show(3)">Формулы</button><button id="t4" onclick="show(4)">Дроби</button></div>
+
+<div id="p1" class="card">
+<textarea id="inp" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="caret-color:auto;cursor:text;-webkit-user-select:text;user-select:text;touch-action:manipulation">2^3 + 5^2 * 3</textarea>
+<div class="kb">
+<button onclick="clearCalc()" class="op">AC</button><button onclick="del()" class="op">⌫</button><button onclick="ins('-')" class="op">+/−</button><button onclick="ins('/')" class="op">÷</button>
+<button onclick="ins('7')">7</button><button onclick="ins('8')">8</button><button onclick="ins('9')">9</button><button onclick="ins('*')" class="op">×</button>
+<button onclick="ins('4')">4</button><button onclick="ins('5')">5</button><button onclick="ins('6')">6</button><button onclick="ins('-')" class="op">−</button>
+<button onclick="ins('1')">1</button><button onclick="ins('2')">2</button><button onclick="ins('3')">3</button><button onclick="ins('+')" class="op">+</button>
+<button onclick="ins('%')">%</button><button onclick="ins('0')">0</button><button onclick="ins('.')">,</button><button onclick="commit()" class="eq">=</button>
+</div>
+<button onclick="document.getElementById('kb2').style.display=document.getElementById('kb2').style.display==='none'?'grid':'none'" style="margin-top:10px;padding:10px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#8a8a8e;cursor:pointer;width:100%">Функции: √ log sin cos …</button>
+<div class="kb2" id="kb2" style="display:none">
+<button onclick="ins('√(')">√</button><button onclick="ins('log(')">log</button><button onclick="ins('sin(')">sin</button><button onclick="ins('cos(')">cos</button>
+<button onclick="ins('tan(')">tan</button><button onclick="ins('^')">^</button><button onclick="ins('(')">(</button><button onclick="ins(')')">)</button>
+<button onclick="copyRes()">Копировать</button><button onclick="ins('π')">π</button><button onclick="ins('!')">n!</button><button onclick="ins('e')">e</button><button onclick="ins('00')">00</button><button onclick="ins(' ')">пробел</button>
+</div>
+<div class="res"><div class="small">Ответ</div><div class="big" id="out">—</div><div class="small" id="meta" style="margin-top:6px"></div></div>
+<div class="steps" id="steps"></div><div class="steps" id="sqrtBox" style="display:none"></div>
+<div class="card" style="margin-top:10px;background:#111"><h3 style="margin:0 0 8px">История</h3><div id="hist" class="small">Пока пусто</div><button onclick="clearHist()" style="margin-top:8px;padding:8px 12px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;cursor:pointer">Очистить историю</button></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="exbtn" onclick="setEx('2^64 - 1')">2^64 - 1</button><button class="exbtn" onclick="setEx('10^10')">10^10</button><button class="exbtn" onclick="setEx('2^-3')">2^-3</button><button class="exbtn" onclick="setEx('5^3 + 2^4')">5^3 + 2^4</button></div>
+</div>
+
+<div id="p2" class="card" style="display:none"><h3 style="margin:0 0 8px">Уравнения</h3><select id="etype" onchange="renderEq()"><option value="lin">Линейное: ax + b = 0</option><option value="quad" selected>Квадратное: ax² + bx + c = 0</option><option value="cubic">Кубическое: ax³ + bx² + cx + d = 0</option></select><div id="eqInputs"></div><div class="res"><div class="small">Ответ</div><div class="big" id="eqOut">—</div></div><div class="steps" id="eqSteps"></div><p class="small">Минус ставится: в поле можно написать -5, слайдер уходит до -1000.</p></div>
+
+<div id="p3" class="card" style="display:none"><h3 style="margin:0 0 8px">Формулы</h3>
+<div id="fBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px"><button data-f="weight" onclick="pickF2('weight')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">F = m×g</button><button data-f="weight_h" onclick="pickF2('weight_h')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">F = m×g(h)</button><button data-f="grav" onclick="pickF2('grav')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">F = G·m₁m₂/r²</button><button data-f="second" onclick="pickF2('second')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">F = m×a</button><button data-f="g0" onclick="pickF2('g0')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">g</button><button data-f="gh" onclick="pickF2('gh')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">g(h)</button><button data-f="vfall" onclick="pickF2('vfall')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">v = √(2gh)</button><button data-f="hfall" onclick="pickF2('hfall')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">h = v²/2g</button><button data-f="tfall" onclick="pickF2('tfall')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">t = √(2h/g)</button><button data-f="ep" onclick="pickF2('ep')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">Ep = mgh</button><button data-f="ek" onclick="pickF2('ek')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">Ek = mv²/2</button><button data-f="grav_h" onclick="pickF2('grav_h')" style="padding:8px 4px;border-radius:12px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden">F = GMm/(R+h)²</button></div><div id="fDesc2" style="margin:0 0 8px;padding:8px 10px;background:#1c1c1e;border-radius:12px;color:#a1a1aa;font-size:13px;line-height:1.35"></div><select id="ftype2" style="display:none"><option value="weight">F = m×g</option><option value="weight_h">F = m×g(h)</option><option value="grav">F = G·m₁m₂/r²</option><option value="second">F = m×a</option><option value="g0">g</option><option value="gh">g(h)</option><option value="vfall">v = √(2gh)</option><option value="hfall">h = v²/2g</option><option value="tfall">t = √(2h/g)</option><option value="ep">Ep = mgh</option><option value="ek">Ek = mv²/2</option><option value="grav_h">F = G×M×m/(R+h)²</option></select>
+<div id="gBlock2" style="background:#1c1c1e;border-radius:14px;padding:12px;margin:10px 0"><div class="small">g — можно менять</div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="range" id="gSlider2" min="0" max="500" step="0.1" value="9.8" style="flex:1"><input id="gVal2" value="9.8" style="width:90px"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="exbtn" onclick="setG2(9.8)">9.8</button><button class="exbtn" onclick="setG2(10)">10</button><button class="exbtn" onclick="setG2(9.81)">9.81</button><button class="exbtn" onclick="setG2(1.62)">Луна 1.62</button><button class="exbtn" onclick="setG2(3.71)">Марс 3.71</button></div></div>
+<div id="fInputs2"></div><div class="res"><div class="small">Ответ</div><div class="big" id="fOut2">—</div></div><div class="steps" id="fSteps2"></div></div>
+<div id="p4" class="card" style="display:none"><h3 style="margin:0 0 8px">Дроби</h3><p class="small">Считается сразу, как печатаешь. Добавляй сколько угодно дробей. Слева в каждой дроби — поле «целая».</p><div id="fracList" style="margin-top:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button onclick="addFrac()" style="padding:10px 14px;border-radius:999px;border:none;background:#5b8cff;color:#fff;font-weight:700;cursor:pointer">+ Добавить дробь</button><button onclick="clearFrac()" style="padding:10px 14px;border-radius:999px;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;cursor:pointer">C — очистить</button></div><div class="res"><div class="small">Ответ дробью</div><div class="big" id="fracOut">—</div></div><div class="steps" id="fracSteps"></div></div>
+
+</div>
+<div id="miniKb" style="display:none;position:fixed;left:0;right:0;bottom:0;background:#111;border-top:2px solid #2c2c2e;padding:10px;z-index:99"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:760px;margin:0 auto"><button onclick="miniIns('7')">7</button><button onclick="miniIns('8')">8</button><button onclick="miniIns('9')">9</button><button onclick="miniIns('-')">−</button><button onclick="miniDel()">⌫</button><button onclick="miniClear()" style="background:#5b8cff !important;color:#fff">C</button><button onclick="miniIns('4')">4</button><button onclick="miniIns('5')">5</button><button onclick="miniIns('6')">6</button><button onclick="miniIns('.')">.</button><button onclick="miniIns('*')">×</button><button onclick="miniHide()">Скрыть</button><button onclick="miniIns('1')">1</button><button onclick="miniIns('2')">2</button><button onclick="miniIns('3')">3</button><button onclick="miniIns('0')">0</button><button onclick="miniIns('e')">e</button><button onclick="miniIns('00')">00</button></div></div>
+<style>#miniKb button{padding:12px 0;border-radius:12px;border:none;background:#1c1c1e;color:#fff;font-size:18px;font-weight:700;cursor:pointer}</style>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<script>
+
+const inp=document.getElementById('inp');
+inp.addEventListener('input',calc);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit();}});
+function ins(s){let st=inp.selectionStart??inp.value.length;let en=inp.selectionEnd??inp.value.length;inp.value=inp.value.slice(0,st)+s+inp.value.slice(en);inp.focus();inp.setSelectionRange(st+s.length,st+s.length);calc();}
+function clearCalc(){inp.value='';calc();}
+function del(){inp.value=inp.value.slice(0,-1);calc();}
+function setEx(s){inp.value=s;calc();}
+function fmtFull(n){if(!isFinite(n))return '—';if(Number.isInteger(n)&&Math.abs(n)<1e21)return n.toString();let s=n.toString();if(s.includes('e')||s.includes('E')){let [m,e]=s.split(/[eE]/);e=e.replace(/^\+/,'');return m+' × 10^'+e;}return s;}
+function fmtNum(n){if(!isFinite(n))return '—';let full=fmtFull(n);if(full.length>40){let e=Math.floor(Math.log10(Math.abs(n)));let m=n/Math.pow(10,e);return full+' ( '+m.toFixed(2)+' × 10^'+e+' )';}return full;}
+function tokenize(s){s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,'');let t=[];let i=0;while(i<s.length){if(s.slice(i,i+3)==='sin'||s.slice(i,i+3)==='cos'||s.slice(i,i+3)==='tan'||s.slice(i,i+3)==='log'){t.push(s.slice(i,i+3));i+=3;continue;}let c=s[i];if(/[0-9.]/.test(c)||(c==='e'&&i>0&&/[0-9.]/.test(s[i-1]))){let j=i;if(s[j]==='e'){j++;}let num='';while(j<s.length&&/[0-9.eE+-]/.test(s[j])){if((s[j]==='+'||s[j]==='-')&&s[j-1]!=='e'&&s[j-1]!=='E')break;num+=s[j];j++;}t.push(parseFloat(num||'0'));i=j;continue;}if(c==='-'){if(t.length===0||['+','-','*','/','^','('].includes(t[t.length-1])){let j=i+1;let num='-';while(j<s.length&&/[0-9.eE+-]/.test(s[j])){if((s[j]==='+'||s[j]==='-')&&s[j-1]!=='e')break;num+=s[j];j++;}t.push(parseFloat(num));i=j;continue;}t.push('-');i++;continue;}t.push(c);i++;}return t;}
+
+function commit(){
+  let expr = inp.value.trim();
+  let ans = document.getElementById('out').textContent.trim();
+  if(!expr || !ans || ans==='—' || ans==='Ошибка' || ans==='Проверь пример') return;
+  saveHist(expr, ans);
+  inp.value = ans;
+  document.getElementById('out').textContent='—';
+  document.getElementById('steps').innerHTML='Введи действие: + − × ÷ √ sin cos log';
+  inp.focus();
+  try{ let pos=inp.value.length; inp.setSelectionRange(pos,pos); }catch(e){}
+}
+
+function log10Fact(n){ var s=0; for(var i=2;i<=n;i++) s+=Math.log10(i); return s; }
+function bigResult(s){
+  // только *, /, ^, !, числа, скобки — без + и - (кроме начала)
+  var t=s.replace(/\s/g,'');
+  if(/[^0-9\*\/\^\!\(\)\.πe]/.test(t)) return null;
+  if(t.indexOf('+')>=0) return null;
+  try{
+    // факториал -> log10
+    // Заменяем n! на log10Fact(n) в виде (LOG:xxx) — потом считаем сумму логарифмов
+    // Проще: считаем log10 всего выражения рекурсивно через eval в log-домене
+    // Для 1488^8552222: log10 = 8552222*log10(1488)
+    // Для 32*1488!: log10 = log10(32)+log10Fact(1488)
+    var expr=t;
+    // π и e
+    expr=expr.replace(/π/g,'3.141592653589793').replace(/(?<![0-9.])e(?![0-9])/g,'2.718281828459045');
+    // факториалы: заменим n! на F(n) где F = log10Fact
+    // сначала обработаем степени с факториалами? для простоты — только один уровень
+    var logExpr=expr;
+    // ^ : a^b -> b*log10(a) — делаем через функцию, парсим справа налево сложно, поэтому:
+    // если выражение вида A^B (один ^), считаем напрямую
+    var mPow=logExpr.match(/^(.+)\^(.+)$/);
+    if(mPow && mPow[1].indexOf('^')===-1){
+      var base=eval(mPow[1].replace(/\d+!/g,function(mm){ var nn=parseInt(mm,10); return '('+Math.pow(10, log10Fact(nn)%1).toFixed(6)+')'; }));
+      // не надёжно для факториала в основании —fallback
+    }
+    // Универсальный путь: считаем log10 через разбор * и /
+    // Разбиваем по * и / на множители
+    var parts=logExpr.split(/(?=[*\/])/);
+    // первый множитель без знака
+    var total=0; var ok=true;
+    var reFirst=/^([0-9.]+)(?:\^([0-9.]+))?(!)?$/;
+    // пройдём по токенам * / с помощью regex
+    var toks=[]; var cur=''; var op='+';
+    for(var i=0;i<logExpr.length;i++){ var c=logExpr[i]; if(c==='*'||c==='/'){ toks.push([op,cur]); op=c; cur=''; } else cur+=c; }
+    toks.push([op,cur]);
+    for(var k=0;k<toks.length;k++){
+      var sign=toks[k][0]==='/'?-1:1;
+      var tok=toks[k][1];
+      var lg=null;
+      var mf=tok.match(/^([0-9.]+)!$/);
+      var mp=tok.match(/^([0-9.]+)\^([0-9.]+)$/);
+      var mn=tok.match(/^([0-9.]+)$/);
+      var mpf=tok.match(/^\(([0-9.]+)!?\)\^([0-9.]+)$/);
+      if(mf) lg=log10Fact(parseInt(mf[1],10));
+      else if(mp) lg=parseFloat(mp[2])*Math.log10(parseFloat(mp[1]));
+      else if(mn) lg=Math.log10(parseFloat(mn[1]));
+      else if(tok.indexOf('(')>=0){ ok=false; break; }
+      else { ok=false; break; }
+      total+=sign*lg;
+    }
+    if(!ok) return null;
+    var exp=Math.floor(total);
+    var man=Math.pow(10, total-exp);
+    return man.toFixed(2)+' × 10^'+exp;
+  }catch(e){ return null; }
+}
+function calc(){let s=inp.value.trim();
+  // факториал: 41! и 14!*568 — раскрываем сразу, иначе парсер видел только 41
+  // π: 4π = 4*π, ππ = π*π, )π = )*π
+  try{ s=s.replace(/(\d)π/g,'$1*π').replace(/π(\d)/g,'π*$1').replace(/ππ/g,'π*π').replace(/\)π/g,')*π').replace(/π\(/g,'π*('); }catch(e){}
+  try{ s=s.replace(/(\d+)!/g,function(_,n){ var nn=parseInt(n,10); if(nn>170) return '(1e308)'; var f=1; for(var i=2;i<=nn;i++) f*=i; return '('+f+')'; }); }catch(e){}s=s.replace(/([0-9.]+)%/g,'($1/100)');
+  // просто число без действия - ответ не показываем
+  if(s==='' || /^[+-]?[0-9.,eE]+$/.test(s.replace(/\s/g,''))){document.getElementById('out').textContent='—';document.getElementById('steps').innerHTML='Введи действие: + − × ÷ √ sin cos log';return;}if(!s){document.getElementById('out').textContent='—';return;}try{let toks=tokenize(s);let pos=0;function peek(){return toks[pos];}function get(){return toks[pos++];}function parseE(){let v=parseT();while(peek()==='+'||peek()==='-'){let op=get();let r=parseT();v=op==='+'?v+r:v-r;}return v;}function parseT(){let v=parseP();while(peek()==='*'||peek()==='/'){let op=get();let r=parseP();v=op==='*'?v*r:v/r;}return v;}function parseP(){let v=parseU();if(peek()==='^'){get();let e=parseP();v=Math.pow(v,e);}return v;}function parseU(){let t=get();if(t==='('){let v=parseE();get();return v;}if(t==='-')return -parseU();if(t==='√'){let v=parseU();return Math.sqrt(v);}if(t==='sin'){let v=parseU();return Math.sin(v*Math.PI/180);}if(t==='cos'){let v=parseU();return Math.cos(v*Math.PI/180);}if(t==='tan'){let v=parseU();return Math.tan(v*Math.PI/180);}if(t==='log'){let v=parseU();return Math.log10(v);}if(t==='π')return Math.PI;if(t==='e')return Math.E;return Number(t);}let res=parseE();
+  if(!isFinite(res)){
+    var big=bigResult(s);
+    if(big){ document.getElementById('out').textContent=big; document.getElementById('steps').innerHTML='<b>Ты ввёл:</b> '+s+'<br><b>Ответ:</b> '+big+'<br><span style="color:#8a8a8e">Число слишком большое для точного счёта, показано как ×10^</span>'; return; }
+    document.getElementById('out').textContent='Слишком большое число'; document.getElementById('steps').innerHTML='<b>Ты ввёл:</b> '+s+'<br><b>Ответ:</b> Слишком большое число'; return;
+  }
+  document.getElementById('out').textContent=fmtNum(res);document.getElementById('meta').textContent='';let st=`<b>Ты ввёл:</b> ${s}<br><b>Ответ:</b> ${fmtNum(res)}`;if(isFinite(res)&&(Math.abs(res)>=1e6||(Math.abs(res)<0.001&&res!==0))){let e=Math.floor(Math.log10(Math.abs(res)));let m=res/Math.pow(10,e);st+=`<br><b>Удобно:</b> ${m.toFixed(2)} × 10^${e}`;}document.getElementById('steps').innerHTML=st;}catch(e){document.getElementById('out').textContent='Проверь пример';}}
+
+function saveHist(expr,res){try{let a=JSON.parse(localStorage.getItem('calc_hist')||'[]');a.unshift(expr+' = '+res);a=a.slice(0,10);localStorage.setItem('calc_hist',JSON.stringify(a));renderHist();}catch(e){}}
+function renderHist(){try{let a=JSON.parse(localStorage.getItem('calc_hist')||'[]');let el=document.getElementById('hist');if(!a.length){el.textContent='Пока пусто';return;}el.innerHTML=a.map(x=>'<div style="padding:6px 0;border-bottom:1px solid #eee;cursor:pointer" onclick="setEx(this.textContent.split(\' = \')[0])">'+x+'</div>').join('');}catch(e){}}
+function clearHist(){localStorage.removeItem('calc_hist');renderHist();}
+function copyRes(){let t=document.getElementById('out').textContent;if(t&&t!=='—'){navigator.clipboard.writeText(t).then(()=>{alert('Скопировано: '+t)});}}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){let t=a%b;a=b;b=t;}return a||1;}
+
+
+let fracItems=[{w:'',n:'1',d:'2',op:'+'},{w:'',n:'1',d:'3',op:'+'}];
+function parseNumExpr(s){s=String(s).replace(/,/g,'.').trim();if(!s) return 0;if(s.includes('*')){return s.split('*').reduce((a,b)=>a*(parseFloat(b)||0),1);}if(s.includes('+')){return s.split('+').reduce((a,b)=>a+(parseFloat(b)||0),0);}return parseFloat(s)||0;}
+function renderFracList(){let c=document.getElementById('fracList');c.innerHTML=fracItems.map((it,i)=>{
+  let opSel = i===0 ? '<span style="width:34px;text-align:center;font-weight:800"></span>' : `<select onchange="fracItems[${i}].op=this.value;calcFrac()" style="width:56px;padding:10px"><option value="+" ${it.op=='+'?'selected':''}>+</option><option value="-" ${it.op=='-'?'selected':''}>-</option><option value="*" ${it.op=='*'?'selected':''}>×</option><option value="/" ${it.op=='/'?'selected':''}>÷</option></select>`;
+  return `<div style="display:flex;gap:8px;align-items:center;margin:8px 0">${opSel}<input type="text" inputmode="text" value="${it.w||''}" placeholder="целая" oninput="fracItems[${i}].w=this.value;calcFrac()" style="width:70px;text-align:center;padding:10px" title="Целая часть"><div style="text-align:center"><input type="text" inputmode="text" value="${it.n}" oninput="fracItems[${i}].n=this.value;calcFrac()" style="width:110px;text-align:center;padding:10px"><hr style="margin:4px 0"><input type="text" inputmode="text" value="${it.d}" oninput="fracItems[${i}].d=this.value;calcFrac()" style="width:110px;text-align:center;padding:10px"></div>${fracItems.length>1?`<button onclick="fracItems.splice(${i},1);renderFracList();calcFrac()" style="padding:8px 10px;border-radius:999px;border:1px solid #ddd;background:#1c1c1e;color:#fff;cursor:pointer">✕</button>`:''}</div>`;
+}).join('');}
+function addFrac(){fracItems.push({w:'',n:'1',d:'2',op:'+'});renderFracList();calcFrac();}
+function clearFrac(){fracItems=[{w:'',n:'',d:'',op:'+'}];renderFracList();calcFrac();}
+function calcFrac(){try{
+  if(!fracItems.length){document.getElementById('fracOut').innerHTML='—';return;}
+  function toImproper(it){let w=parseNumExpr(it.w||'0');let n=parseNumExpr(it.n||'0');let d=parseNumExpr(it.d||'1')||1;let num = w>=0 ? (w*d+n) : (w*d-n);return {num:num, den:d};}
+  let first=toImproper(fracItems[0]);
+  let rn=first.num, rd=first.den;
+  let expr = (fracItems[0].w?fracItems[0].w+' ': '')+fracItems[0].n+'/'+fracItems[0].d;
+  for(let i=1;i<fracItems.length;i++){
+    let it=fracItems[i]; let imp=toImproper(it); let n2=imp.num, d2=imp.den;
+    expr += ' '+it.op+' '+(it.w?it.w+' ':'')+it.n+'/'+it.d;
+    if(it.op==='+'){ rn=rn*d2+n2*rd; rd=rd*d2; }
+    if(it.op==='-'){ rn=rn*d2-n2*rd; rd=rd*d2; }
+    if(it.op==='*'){ rn=rn*n2; rd=rd*d2; }
+    if(it.op==='/'){ rn=rn*d2; rd=rd*n2; }
+    if(rd<0){rn=-rn;rd=-rd;}
+    let g=gcd(Math.round(rn),Math.round(rd)); rn=Math.round(rn)/g; rd=Math.round(rd)/g;
+  }
+  let g2=gcd(Math.round(rn),Math.round(rd)); rn=Math.round(rn)/g2; rd=Math.round(rd)/g2;
+  // смешанное число: выделяем целую часть
+  let sign = rn<0 ? '-' : '';
+  let aRn=Math.abs(rn), aRd=Math.abs(rd);
+  let whole=Math.trunc(aRn/aRd);
+  let rem=aRn-whole*aRd;
+  let outHtml, outText;
+  if(rem===0){ outHtml='<span style="font-size:30px;font-weight:800;background:#5b8cff;color:#fff;padding:2px 10px;border-radius:10px">'+sign+whole+'</span>'; outText=sign+whole; }
+  else if(whole===0){ outHtml='<span>'+sign+rem+'/'+aRd+'</span>'; outText=sign+rem+'/'+aRd; }
+  else{ outHtml='<span style="font-size:30px;font-weight:800;background:#5b8cff;color:#fff;padding:2px 10px;border-radius:10px">'+sign+whole+'</span> <span style="font-size:22px;font-weight:700">'+rem+'/'+aRd+'</span>'; outText=sign+whole+' '+rem+'/'+aRd; }
+  document.getElementById('fracOut').innerHTML = outHtml+'  <span style="font-size:14px;color:#8a8a8e">(≈ '+(rn/rd).toFixed(4)+')</span>';
+  document.getElementById('fracSteps').innerHTML = '<b>Ты ввёл:</b> '+expr+'<br><b>Ответ:</b> '+outText+' &nbsp; <span style="color:#8a8a8e">(неправильная дробь была бы '+rn+'/'+rd+')</span>';
+}catch(e){document.getElementById('fracOut').textContent='Проверь дроби';}
+}
+
+let activeInput=null;
+document.addEventListener('focusin',e=>{
+  let t=e.target;
+  if(t && t.tagName==='INPUT' && t.type==='text'){
+    // главное поле калькулятора - у него своя клавиатура, мини не показываем
+    if(t.id==='inp'){return;}
+    activeInput=t;
+    document.getElementById('miniKb').style.display='block';
+    // блокируем клавиатуру телефона
+    t.setAttribute('readonly','');
+    t.setAttribute('inputmode','none');
+  }
+});
+function miniIns(s){
+  if(!activeInput) return;
+  let st=activeInput.selectionStart??activeInput.value.length;
+  let en=activeInput.selectionEnd??activeInput.value.length;
+  activeInput.value=activeInput.value.slice(0,st)+s+activeInput.value.slice(en);
+  activeInput.dispatchEvent(new Event('input',{bubbles:true}));
+  // пересчет для дробей/формул/уравнений
+  if(activeInput.id && activeInput.id.startsWith('f')){ /* дроби - oninput уже в fracItems через oninput, но тут нужен ручной */ }
+  // вызываем пересчеты напрямую
+  try{ if(document.getElementById('p4').style.display!=='none') calcFrac(); }catch(e){}
+  try{ if(document.getElementById('p3').style.display!=='none') calcF(); }catch(e){}
+  try{ if(document.getElementById('p2').style.display!=='none'){ let v=parseFloat(activeInput.value); if(!isNaN(v) && activeInput.id && activeInput.id.startsWith('in_')){ let name=activeInput.id.slice(3); eqVals[name]=v; } calcEq(); } }catch(e){}
+  activeInput.focus();
+  if(activeInput.setSelectionRange){ try{activeInput.setSelectionRange(st+s.length,st+s.length);}catch(e){} }
+}
+function miniDel(){
+  if(!activeInput) return;
+  activeInput.value=activeInput.value.slice(0,-1);
+  activeInput.dispatchEvent(new Event('input',{bubbles:true}));
+  try{ if(document.getElementById('p4').style.display!=='none') calcFrac(); }catch(e){}
+  try{ if(document.getElementById('p3').style.display!=='none') calcF(); }catch(e){}
+  try{ if(document.getElementById('p2').style.display!=='none') calcEq(); }catch(e){}
+}
+function miniClear(){ if(!activeInput) return; activeInput.value=''; activeInput.dispatchEvent(new Event('input',{bubbles:true})); try{calcFrac();}catch(e){} try{calcF();}catch(e){} try{calcEq();}catch(e){} }
+function miniHide(){ document.getElementById('miniKb').style.display='none'; activeInput=null; }
+// при смене вкладки прячем мини-клавиатуру
+let _origShow = show;
+function show(n){try{document.getElementById('miniKb').style.display='none';}catch(e){}[1,2,3,4].forEach(i=>{document.getElementById('p'+i).style.display=i===n?'block':'none';document.getElementById('t'+i).className=i===n?'on':'';});}
+let eqVals={a:1,b:-5,c:-6,d:0};
+function renderEq(){let type=document.getElementById('etype').value;let h='';function slider(name,label){return `<div class="row"><label>${label}</label><input type="range" min="-1000" max="1000" step="1" value="${eqVals[name]}" oninput="eqVals.${name}=parseFloat(this.value);document.getElementById('in_${name}').value=this.value;calcEq()"><input type="text" id="in_${name}" value="${eqVals[name]}" oninput="let v=parseFloat(this.value);if(!isNaN(v)){eqVals.${name}=v;document.querySelector('input[type=range][oninput*=&quot;${name}&quot;]');}calcEq()" style="width:110px"><span style="font-size:13px;color:#8a8a8e">${name}</span></div>`;}if(type==='lin')h=slider('a','a')+slider('b','b');if(type==='quad')h=slider('a','a')+slider('b','b')+slider('c','c');if(type==='cubic')h=slider('a','a')+slider('b','b')+slider('c','c')+slider('d','d');document.getElementById('eqInputs').innerHTML=h;calcEq();}
+function calcEq(){let type=document.getElementById('etype').value;let {a,b,c,d}=eqVals;let out='',steps='';if(type==='lin'){if(a===0){out='Нет решения';}else{let x=-b/a;out='x = '+x;steps=`<b>Шаг:</b> ${a}x + ${b} = 0 → ${a}x = ${-b} → x = ${-b} / ${a} = ${x}`;}}if(type==='quad'){let D=b*b-4*a*c;steps=`<b>D = b² - 4ac = ${b}² - 4 × ${a} × ${c} = ${D}</b><br>`;if(D<0)out='Нет корней (D < 0)';else if(D===0){let x=-b/(2*a);out='x = '+x;steps+=`x = -b / 2a = ${-b} / ${2*a} = ${x}`;}else{let x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);out=`x₁ = ${x1.toFixed(4)}, x₂ = ${x2.toFixed(4)}`;steps+=`x₁ = (-b + √D) / 2a = ${x1.toFixed(4)}<br>x₂ = (-b - √D) / 2a = ${x2.toFixed(4)}`;}}if(type==='cubic'){out='Кубическое: попробуй a=1, b=-6, c=11, d=-6 → корни 1, 2, 3';steps=`Сейчас: ${a}x³ + ${b}x² + ${c}x + ${d} = 0<br>Подбери корни перебором делителей d: делители ${d} — проверь их в уравнении.`;}document.getElementById('eqOut').textContent=out;document.getElementById('eqSteps').innerHTML=steps;}
+const G=6.67e-11;
+function renderF(){let v=document.getElementById('ftype').value;let m={grav:`<label>m1 (кг)</label><input id="fi1" type="text" value="70" oninput="calcF()"><label>m2 (кг) — Земля 5.97e24</label><input id="fi2" type="text" value="5.97e24" oninput="calcF()"><label>r (м) — Земля 6371000</label><input id="fi3" type="text" value="6371000" oninput="calcF()">`,gh:`<label>M (кг)</label><input id="fi1" type="text" value="5.97e24" oninput="calcF()"><label>R (м)</label><input id="fi2" type="text" value="6371000" oninput="calcF()"><label>h (м)</label><input id="fi3" type="text" value="100000" oninput="calcF()">`,ep:`<label>m (кг)</label><input id="fi1" type="text" value="10" oninput="calcF()"><label>g (9.8)</label><input id="fi2" type="text" value="9.8" oninput="calcF()"><label>h (м)</label><input id="fi3" type="text" value="20" oninput="calcF()">`,vfall:`<label>g</label><input id="fi1" type="text" value="9.8" oninput="calcF()"><label>h (м)</label><input id="fi2" type="text" value="20" oninput="calcF()">`,hfall:`<label>v (м/с)</label><input id="fi1" type="text" value="20" oninput="calcF()"><label>g</label><input id="fi2" type="text" value="9.8" oninput="calcF()">`,tfall:`<label>h (м)</label><input id="fi1" type="text" value="20" oninput="calcF()"><label>g</label><input id="fi2" type="text" value="9.8" oninput="calcF()">`,weight_h:`<label>m (кг)</label><input id="fi1" type="text" value="70" oninput="calcF()"><label>M</label><input id="fi2" type="text" value="5.97e24" oninput="calcF()"><label>R (м)</label><input id="fi3" type="text" value="6371000" oninput="calcF()"><label>h (м)</label><input id="fi4" type="text" value="100000" oninput="calcF()">`};document.getElementById('fInputs').innerHTML=m[v]||'';calcF();}
+function pn(id){return parseFloat(document.getElementById(id).value.replace(',','.'))||0;}
+function calcF(){let v=document.getElementById('ftype').value;let res=0,steps='';try{if(v==='grav'){let m1=pn('fi1'),m2=pn('fi2'),r=pn('fi3');res=G*m1*m2/(r*r);steps=`F = 6.67 × 10⁻¹¹ × ${m1} × ${m2} / ${r}² = ${fmtNum(res)} Н`;}if(v==='gh'){let M=pn('fi1'),R=pn('fi2'),h=pn('fi3');let Rh=R+h;res=G*M/(Rh*Rh);steps=`R+h = ${Rh}<br>g(h) = G×M/(R+h)² = ${fmtNum(res)} м/с² — меньше 9.8`;}if(v==='ep'){let m=pn('fi1'),g=pn('fi2'),h=pn('fi3');res=m*g*h;steps=`Ep = ${m} × ${g} × ${h} = ${fmtNum(res)} Дж`;}if(v==='vfall'){let g=pn('fi1'),h=pn('fi2');res=Math.sqrt(2*g*h);steps=`v = √(2×${g}×${h}) = ${fmtNum(res)} м/с`;}if(v==='hfall'){let vel=pn('fi1'),g=pn('fi2');res=vel*vel/(2*g);steps=`h = ${vel}² / (2×${g}) = ${fmtNum(res)} м`;}if(v==='tfall'){let h=pn('fi1'),g=pn('fi2');res=Math.sqrt(2*h/g);steps=`t = √(2×${h}/${g}) = ${fmtNum(res)} сек`;}if(v==='weight_h'){let m=pn('fi1'),M=pn('fi2'),R=pn('fi3'),h=pn('fi4');let Rh=R+h;let gh=G*M/(Rh*Rh);res=m*gh;steps=`g на высоте = ${fmtNum(gh)} м/с²<br>F = ${m} × ${fmtNum(gh)} = ${fmtNum(res)} Н (на поверхности ${fmtNum(m*9.8)} Н)`;}}catch(e){res=0;}document.getElementById('fOut').textContent=fmtNum(res);document.getElementById('fSteps').innerHTML=steps;}
+renderEq();renderF();calc();renderHist();renderFracList();calcFrac();
+
+</script>
+<script>
+// --- чистые формулы, один обработчик ---
+var G_CONST = 6.674e-11;
+var curG = 9.8;
+var fVals = {}; // запоминаем введённое для каждой формулы, чтобы не сбрасывалось
+function fmtNum(n){
+  if(!isFinite(n)) return '—';
+  if(n===0) return '0';
+  var a=Math.abs(n);
+  // без ешек: большие и маленькие числа показываем обычным видом
+  if(a>=1e15 || (a<0.0001 && a>0)){
+    var s=n.toFixed(2);
+    return s;
+  }
+  if(Number.isInteger(n)) return String(n);
+  return String(parseFloat(n.toFixed(6)));
+}
+function getG(){ return curG; }
+function setG2(v){ curG=parseFloat(v); var s=document.getElementById('gSlider2'); var inp=document.getElementById('gVal2'); if(s) s.value=curG; if(inp) inp.value=curG; calcF2(); }
+function field(id, label, val){
+  return '<label>'+label+'</label><input id="'+id+'" value="'+val+'" inputmode="decimal" style="margin-bottom:8px">';
+}
+function read(id, def){ var el=document.getElementById(id); if(!el) return def; var v=parseFloat(el.value); return isNaN(v)?def:v; }
+function saveVals(){
+  var t=document.getElementById('ftype2').value;
+  fVals[t]={};
+  document.querySelectorAll('#fInputs2 input').forEach(function(el){ fVals[t][el.id]=el.value; });
+}
+function calcF2(){
+  var t=document.getElementById('ftype2').value;
+  var out=document.getElementById('fOut2'); var steps=document.getElementById('fSteps2');
+  var g=curG;
+  if(t==='weight'){ var m=read('ff_m',70); var F=m*g; out.textContent=fmtNum(parseFloat(F.toFixed(2)))+' Н'; steps.textContent='F = m × g = '+m+' × '+g+' = '+fmtNum(parseFloat(F.toFixed(2)))+' Н'; }
+  else if(t==='g0'){ var M=read('ff_M',5.97e24); var R=read('ff_R',6371000); var gg=G_CONST*M/(R*R); out.textContent=fmtNum(gg)+' м/с²'; steps.textContent='g = G × M / R² = '+fmtNum(gg)+' м/с²'; }
+  else if(t==='weight_h'){ var m=read('ff_mh',70); var M=read('ff_Mh',5.97e24); var R=read('ff_Rh',6371000); var hgt=read('ff_hh',100000); var gh=G_CONST*M/((R+hgt)*(R+hgt)); var F=m*gh; out.textContent=fmtNum(parseFloat(F.toFixed(2)))+' Н'; steps.textContent='g(h) = '+fmtNum(gh)+' м/с², F = m × g(h) = '+m+' × '+fmtNum(gh)+' = '+fmtNum(parseFloat(F.toFixed(2)))+' Н (на поверхности '+(m*9.8).toFixed(2)+' Н)'; }
+  else if(t==='gh'){ var M=read('ff_Mg',5.97e24); var R=read('ff_Rg',6371000); var hgt=read('ff_hg',100000); var gh=G_CONST*M/((R+hgt)*(R+hgt)); out.textContent=fmtNum(gh)+' м/с²'; steps.textContent='g(h) = G × M / (R + h)² = '+fmtNum(gh)+' м/с²'; }
+  else if(t==='grav'){ var m1=read('ff_m1',70); var m2=read('ff_m2',5.97e24); var r=read('ff_r',6371000); var F=G_CONST*m1*m2/(r*r); out.textContent=fmtNum(F)+' Н'; steps.textContent='F = G × m1 × m2 / r² = '+fmtNum(F)+' Н'; }
+  else if(t==='second'){ var m=read('ff_ms',10); var a=read('ff_a',2); var F=m*a; out.textContent=fmtNum(F)+' Н'; steps.textContent='F = m × a = '+m+' × '+a+' = '+fmtNum(F)+' Н'; }
+  else if(t==='ep'){ var m=read('ff_me',10); var hgt=read('ff_he',5); var E=m*g*hgt; out.textContent=fmtNum(E)+' Дж'; steps.textContent='Ep = m × g × h = '+m+' × '+g+' × '+hgt+' = '+fmtNum(E)+' Дж'; }
+  else if(t==='ek'){ var m=read('ff_mk',10); var v=read('ff_v',5); var E=m*v*v/2; out.textContent=fmtNum(E)+' Дж'; steps.textContent='Ek = m × v² / 2 = '+m+' × '+v+'² / 2 = '+fmtNum(E)+' Дж'; }
+  else if(t==='grav_h'){ var m=read('ff_mgh',70); var M=read('ff_Mgh',5.97e24); var R=read('ff_Rgh',6371000); var hgt=read('ff_hgh',100000); var gh=G_CONST*M/((R+hgt)*(R+hgt)); var F=m*gh; out.textContent=fmtNum(F)+' Н'; steps.textContent='g(h) = G × M / (R + h)² = '+fmtNum(gh)+' м/с², F = m × g(h) = '+m+' × '+fmtNum(gh)+' = '+fmtNum(F)+' Н'; }
+  else if(t==='vfall'){ var hgt=read('ff_hv',10); var v=Math.sqrt(2*g*hgt); out.textContent=fmtNum(v)+' м/с'; steps.textContent='v = √(2 × g × h) = √(2 × '+g+' × '+hgt+') = '+fmtNum(v)+' м/с'; }
+  else if(t==='hfall'){ var v=read('ff_vh',10); var hgt=v*v/(2*g); out.textContent=fmtNum(hgt)+' м'; steps.textContent='h = v² / (2 × g) = '+v+'² / (2 × '+g+') = '+fmtNum(hgt)+' м'; }
+  else if(t==='tfall'){ var hgt=read('ff_ht',10); var tt=Math.sqrt(2*hgt/g); out.textContent=fmtNum(tt)+' с'; steps.textContent='t = √(2 × h / g) = √(2 × '+hgt+' / '+g+') = '+fmtNum(tt)+' с'; }
+}
+
+
+function pickF2(v){
+  // сразу после выбора — показать ввод и ответ, без листания
+  setTimeout(function(){ var o=document.getElementById('fOut2'); if(o) o.scrollIntoView({block:'nearest',behavior:'smooth'}); }, 50);
+
+  var sel=document.getElementById('ftype2'); if(sel) sel.value=v;
+  document.querySelectorAll('#fBtns button').forEach(function(b){
+    var on=b.dataset.f===v;
+    b.style.background=on?'#5b8cff':'#1c1c1e'; b.style.borderColor=on?'#5b8cff':'#2c2c2e';
+  });
+  renderF2(); updFDesc();
+}
+
+function renderF2(){
+  try{
+    var sel=document.getElementById('ftype2');
+    var needG=['weight','weight_h','gh','vfall','hfall','tfall','ep','ek'].indexOf(sel?sel.value:'')>=0;
+    var gb=document.getElementById('gBlock2'); if(gb) gb.style.display=needG?'block':'none';
+  }catch(e){}
+
+  saveVals(); updFDesc();
+  var t=document.getElementById('ftype2').value;
+  var box=document.getElementById('fInputs2');
+  var saved=fVals[t]||{};
+  function v(id, def){ return saved[id]!==undefined ? saved[id] : def; }
+  if(t==='weight') box.innerHTML=field('ff_m','m (кг)',v('ff_m','70'));
+  else if(t==='g0') box.innerHTML=field('ff_M','M (кг)',v('ff_M','5.97e24'))+field('ff_R','R (м)',v('ff_R','6371000'));
+  else if(t==='weight_h') box.innerHTML=field('ff_mh','m (кг)',v('ff_mh','70'))+field('ff_Mh','M (кг)',v('ff_Mh','5.97e24'))+field('ff_Rh','R (м)',v('ff_Rh','6371000'))+field('ff_hh','h (м)',v('ff_hh','100000'));
+  else if(t==='gh') box.innerHTML=field('ff_Mg','M (кг)',v('ff_Mg','5.97e24'))+field('ff_Rg','R (м)',v('ff_Rg','6371000'))+field('ff_hg','h (м)',v('ff_hg','100000'));
+  else if(t==='grav') box.innerHTML=field('ff_m1','m1 (кг)',v('ff_m1','70'))+field('ff_m2','m2 (кг)',v('ff_m2','5.97e24'))+field('ff_r','r (м)',v('ff_r','6371000'));
+  else if(t==='second') box.innerHTML=field('ff_ms','m (кг)',v('ff_ms','10'))+field('ff_a','a (м/с²)',v('ff_a','2'));
+  else if(t==='ep') box.innerHTML=field('ff_me','m (кг)',v('ff_me','10'))+field('ff_he','h (м)',v('ff_he','5'));
+  else if(t==='ek') box.innerHTML=field('ff_mk','m (кг)',v('ff_mk','10'))+field('ff_v','v (м/с)',v('ff_v','5')); else if(t==='grav_h') box.innerHTML=field('ff_mgh','m (кг)',v('ff_mgh','70'))+field('ff_Mgh','M (кг)',v('ff_Mgh','5.97e24'))+field('ff_Rgh','R (м)',v('ff_Rgh','6371000'))+field('ff_hgh','h (м)',v('ff_hgh','100000'));
+  else if(t==='vfall') box.innerHTML=field('ff_hv','h (м)',v('ff_hv','10'));
+  else if(t==='hfall') box.innerHTML=field('ff_vh','v (м/с)',v('ff_vh','10'));
+  else if(t==='tfall') box.innerHTML=field('ff_ht','h (м)',v('ff_ht','10'));
+  box.querySelectorAll('input').forEach(function(el){ el.addEventListener('input', function(){ saveVals(); calcF2(); }); el.addEventListener('change', function(){ saveVals(); calcF2(); }); });
+  calcF2();
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var sel=document.getElementById('ftype2');
+  if(sel) sel.addEventListener('change', renderF2);
+  var slider=document.getElementById('gSlider2'); var gInp=document.getElementById('gVal2');
+  if(slider) slider.addEventListener('input', function(){ curG=parseFloat(slider.value)||0; if(gInp) gInp.value=slider.value; calcF2(); });
+  if(gInp) gInp.addEventListener('input', function(){ var val=parseFloat(gInp.value); if(!isNaN(val)){ curG=val; if(slider) slider.value=val; calcF2(); } });
+  renderF2(); updFDesc();
+});
+// если DOM уже загружен (страница открывается сразу) - вызвать напрямую
+if(document.readyState!=='loading'){ var _s=document.getElementById('ftype2'); if(_s){ _s.addEventListener('change', renderF2); } var _sl=document.getElementById('gSlider2'); var _gi=document.getElementById('gVal2'); if(_sl) _sl.addEventListener('input', function(){ curG=parseFloat(_sl.value)||0; if(_gi) _gi.value=_sl.value; calcF2(); }); if(_gi) _gi.addEventListener('input', function(){ var val=parseFloat(_gi.value); if(!isNaN(val)){ curG=val; if(_sl) _sl.value=val; calcF2(); } }); renderF2(); }
+
+// --- факториал мгновенно + корень точным видом, по таймеру (клавиатура приложения не даёт input) ---
+function simpSqrt2(n){ var c=1,r=n; for(var d=2; d*d<=r; d++){ while(r%(d*d)===0){ r/=d*d; c*=d; } } return {c:c,r:r}; }
+function fact2(n){ if(n<0||n>170||Math.floor(n)!==n) return NaN; var f=1; for(var i=2;i<=n;i++) f*=i; return f; }
+setInterval(function(){
+  var inp=document.getElementById('inp'); if(!inp) return;
+  var t=(inp.value||'').trim();
+  var out=document.getElementById('out'); var meta=document.getElementById('meta');
+  var mf=t.match(/^(\d+)!$/);
+  if(mf && out){ var nn=parseInt(mf[1]); if(nn<=170){ var ff=fact2(nn); out.textContent=fmtNum(ff); if(meta) meta.textContent=nn+'! = '+fmtNum(ff); } return; }
+  var ms=t.match(/^√\(?\s*(\d+)\s*\)?$/)||t.match(/^sqrt\(\s*(\d+)\s*\)$/);
+  var box=document.getElementById('sqrtBox');
+  if(ms && box){ var n2=parseInt(ms[1]); var s=simpSqrt2(n2); var exact=s.r===1?String(s.c):(s.c===1?'√'+s.r:s.c+'√'+s.r); box.style.display='block'; box.innerHTML='<b>Точный вид:</b> '+exact+' &nbsp; <span style="color:#8a8a8e">(≈ '+Math.sqrt(n2).toFixed(6)+')</span>'; }
+  else if(box){ box.style.display='none'; }
+}, 300);
+// = для факториала: ответ в строку + в историю
+(function(){
+  var orig=window.commit;
+  window.commit=function(){
+    var v=(document.getElementById('inp').value||'').trim();
+    var m=v.match(/^(\d+)!$/);
+    if(m){ var n=parseInt(m[1]); var f=fact2(n); document.getElementById('inp').value=fmtNum(f); var o=document.getElementById('out'); if(o) o.textContent=fmtNum(f); try{ var hEl=document.getElementById('hist'); if(hEl){ if(hEl.textContent.trim()==='Пока пусто') hEl.innerHTML=''; var d=document.createElement('div'); d.textContent=v+' = '+fmtNum(f); hEl.prepend(d); } var arr=JSON.parse(localStorage.getItem('calc_hist')||'[]'); arr.unshift(v+' = '+fmtNum(f)); localStorage.setItem('calc_hist', JSON.stringify(arr.slice(0,50))); }catch(e){} return; }
+    return orig();
+  };
+})();
+</script>
+
+<script>
+// --- факториал внутри любого примера: 14!*568, 5!+2, (3!+1)*2 ---
+function factAll(n){ if(n<0||n>170||Math.floor(n)!==n) return NaN; var f=1; for(var i=2;i<=n;i++) f*=i; return f; }
+function expandFact(s){
+  // заменяем все N! на число, повторяем пока есть !
+  var prev=''; var cur=s;
+  for(var k=0;k<10;k++){ prev=cur; cur=cur.replace(/(\d+)!/g, function(m, n){ return '('+factAll(parseInt(n))+')'; }); if(cur===prev) break; }
+  return cur;
+}
+function fullNum(n){
+  if(!isFinite(n)) return String(n);
+  if(Number.isInteger(n) && Math.abs(n) < 1e21){
+    // без ешек: целое число полностью
+    return n.toLocaleString('ru-RU').replace(/\u00A0/g,'');
+  }
+  var s=String(n);
+  if(s.indexOf('e')!==-1 || s.indexOf('E')!==-1){
+    // 3.59e+24 -> полная запись
+    try{ return Number(n).toFixed(0); }catch(e){ return s; }
+  }
+  return s;
+}
+// Живой подсчёт для факториала внутри примера - по таймеру
+setInterval(function(){
+  var inp=document.getElementById('inp'); if(!inp) return;
+  var t=(inp.value||'').trim();
+  if(t.indexOf('!')!==-1){
+    try{
+      var expr=expandFact(t).replace(/π/g,'Math.PI').replace(/√\(/g,'Math.sqrt(').replace(/\^/g,'**');
+      var val=eval(expr);
+      var out=document.getElementById('out');
+      var meta=document.getElementById('meta');
+      if(out && isFinite(val)){ out.textContent=fmtNum(val); if(meta) meta.textContent=t+' = '+fmtNum(val); }
+    }catch(e){}
+  }
+}, 300);
+// Переопределяем = : сначала раскрываем факториалы, потом штатный commit, потом переформатируем ответ без ешек
+(function(){
+  var orig2=window.commit;
+  window.commit=function(){
+    var inpEl=document.getElementById('inp');
+    var v=(inpEl.value||'').trim();
+    if(v.indexOf('!')!==-1){
+      try{
+        var expr=expandFact(v).replace(/π/g,'Math.PI').replace(/√\(/g,'Math.sqrt(').replace(/\^/g,'**');
+        var val=eval(expr);
+        var full=fmtNum(val);
+        inpEl.value=full.replace(/\s/g,'');
+        var out=document.getElementById('out'); if(out) out.textContent=full;
+        // в историю как обычный пример
+        try{
+          var hEl=document.getElementById('hist');
+          if(hEl){ if(hEl.textContent.trim()==='Пока пусто') hEl.innerHTML=''; var d=document.createElement('div'); d.textContent=v+' = '+full; hEl.prepend(d); }
+          var arr=JSON.parse(localStorage.getItem('calc_hist')||'[]'); arr.unshift(v+' = '+full); localStorage.setItem('calc_hist', JSON.stringify(arr.slice(0,50)));
+        }catch(e){}
+        return;
+      }catch(e){ /* падаем в штатный */ }
+    }
+    var r=orig2();
+    // после штатного = убираем ешки из ответа
+    try{
+      var out2=document.getElementById('out');
+      if(out2 && (out2.textContent.indexOf('e+')!==-1 || out2.textContent.indexOf('e-')!==-1)){
+        var num=parseFloat(out2.textContent);
+        if(isFinite(num)) out2.textContent=fullNum(num);
+      }
+      var inp2=document.getElementById('inp');
+      if(inp2 && (inp2.value.indexOf('e+')!==-1 || inp2.value.indexOf('e-')!==-1)){
+        var num2=parseFloat(inp2.value);
+        if(isFinite(num2)) inp2.value=fullNum(num2).replace(/\s/g,'');
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+// Ползунок g - делаем толстым, чтобы пальцем легко таскать
+(function(){
+  var s=document.getElementById('gSlider2');
+  if(s){ s.style.height='34px'; s.style.touchAction='pan-x'; s.style.width='100%'; }
+})();
+</script>
+
+<script>
+// --- убираем ешки ВЕЗДЕ, по таймеру ---
+function toNice(n){
+  if(!isFinite(n)) return String(n);
+  var a=Math.abs(n);
+  if(a!==0 && (a>=1e15 || a<0.0001)){
+    var exp=Math.floor(Math.log10(a));
+    var man=n/Math.pow(10,exp);
+    var manStr=(Math.round(man*100)/100).toString();
+    return manStr+' × 10^'+exp;
+  }
+  if(Number.isInteger(n)) return String(n);
+  return String(parseFloat(n.toFixed(6)));
+}
+function fixEInText(el){
+  if(!el) return;
+  // только если там голое число с e
+  var t=el.textContent||'';
+  var m=t.match(/-?\d+\.\d+e\+?(-?\d+)/);
+  if(m){
+    var num=parseFloat(m[0]);
+    if(isFinite(num)) el.textContent=t.replace(m[0], toNice(num));
+  }
+}
+// e-fix удалён: ответ сразу пишется как ×10^, переписывать нечего
+
+// fmtNum в формулах тоже переводим на toNice
+</script>
+<script>window.fmtNum = function(n){ try{ return toNice(n); }catch(e){ return String(n); } };</script>
+<script>
+// --- корень точным видом, отдельный надёжный блок ---
+function simpRoot(n){ var c=1,r=n; for(var d=2; d*d<=r; d++){ while(r%(d*d)===0){ r/=d*d; c*=d; } } return {c:c,r:r}; }
+setInterval(function(){
+  var inp=document.getElementById('inp'); if(!inp) return;
+  var t=(inp.value||'').trim();
+  var box=document.getElementById('sqrtBox');
+  if(!box) return;
+  // √32, √(32), sqrt(32), sqrt( 32 )
+  var mm=t.match(/^√\s*\(?\s*(\d+)\s*\)?$/) || t.match(/^sqrt\s*\(\s*(\d+)\s*\)$/);
+  if(mm){
+    var n=parseInt(mm[1],10);
+    var s=simpRoot(n);
+    var exact = s.r===1 ? String(s.c) : (s.c===1 ? '√'+s.r : s.c+'√'+s.r);
+    var dec=Math.sqrt(n);
+    box.style.display='block';
+    box.innerHTML='<b>Точный вид:</b> '+exact+' &nbsp; <span style="color:#8a8a8e">(≈ '+dec.toFixed(6)+')</span>';
+  } else {
+    box.style.display='none';
+  }
+}, 300);
+</script>
+
+<script>
+var F_DESC={
+ weight:'Вес / сила тяжести — с какой силой тело давит на опору',
+ weight_h:'Вес на высоте — на высоте g меньше, поэтому вес меньше',
+ grav:'Сила тяготения — притяжение между двумя массами',
+ second:'Второй закон Ньютона — сила = масса × ускорение',
+ g0:'g без высоты — ускорение свободного падения у поверхности',
+ gh:'g(h) — ускорение свободного падения на высоте h',
+ vfall:'Скорость падения — с какой скоростью упадёт с высоты h',
+ hfall:'Высота падения — с какой высоты упал со скоростью v',
+ tfall:'Время падения — за сколько упадёт с высоты h',
+ ep:'Потенциальная энергия — энергия тела на высоте h',
+ ek:'Кинетическая энергия — энергия движущегося тела',
+ grav_h:'Сила тяготения на высоте — притяжение на высоте h над поверхностью'
+};
+function updFDesc(){ var s=document.getElementById('ftype2'); var d=document.getElementById('fDesc2'); if(s&&d) d.textContent=F_DESC[s.value]||''; }
+</script>
+</body></html>
